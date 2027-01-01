@@ -133,6 +133,7 @@ def main():
         ],
         text=True,
         encoding="utf-8",
+        timeout=30,
     ).splitlines()
     hashes = {
         name: hashlib.sha256((root / name).read_bytes()).hexdigest()
@@ -152,7 +153,7 @@ def main():
             for outcome in ("passed", "failed", "skipped")
         },
         "base_commit": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], text=True
+            ["git", "rev-parse", "HEAD"], text=True, timeout=15
         ).strip(),
         "implementation_hashes": hashes,
         "real_redis_enabled": bool(os.environ.get("TIGRBL_TEST_REDIS_URL")),

@@ -6,6 +6,10 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 BASELINE_TIERS = ("T0", "T1", "T2")
 BASELINE_TEST_PATH = "tests/test_ssot_all_feature_t012_baseline.py"
 
@@ -24,7 +28,7 @@ class FeatureBaseline:
 
 
 def load_registry(repo_root: Path) -> dict[str, Any]:
-    return json.loads((repo_root / ".ssot" / "registry.json").read_text(encoding="utf-8"))
+    return json.loads((repo_root / ".ssot" / "registry.json").read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
 
 
 def _claims_by_id(registry: dict[str, Any]) -> dict[str, dict[str, Any]]:

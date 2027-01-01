@@ -72,8 +72,9 @@ def _resolve_git_commit(root: Path) -> str | None:
             check=True,
             capture_output=True,
             text=True,
+            timeout=15,
         )
-    except (FileNotFoundError, subprocess.CalledProcessError):
+    except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return None
     commit = result.stdout.strip()
     return commit or None
