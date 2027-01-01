@@ -5,6 +5,11 @@ from .models import *
 from .stats import *
 from .matrix import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def validate_performance_artifacts(
     source_root: str | Path,
     *,
@@ -40,7 +45,7 @@ def validate_performance_artifacts(
                 missing_for_profile = True
         if missing_for_profile:
             continue
-        result = json.loads((profile_dir / 'result.json').read_text(encoding='utf-8'))
+        result = json.loads((profile_dir / 'result.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
         if result.get('profile_id') != profile.profile_id:
             failures.append(f'{profile.profile_id} result.json does not match profile id')
         if result.get('lane') != profile.lane:

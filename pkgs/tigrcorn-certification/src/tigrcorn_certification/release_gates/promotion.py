@@ -8,8 +8,13 @@ from .docs import *
 from .core import evaluate_release_gates
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 def load_promotion_target(path: str | Path) -> dict[str, Any]:
-    return json.loads(Path(path).read_text(encoding='utf-8'))
+    return json.loads(Path(path).read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 
 def evaluate_promotion_target(

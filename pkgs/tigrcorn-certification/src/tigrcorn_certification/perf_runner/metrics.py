@@ -5,6 +5,11 @@ from .models import *
 from .stats import *
 from .stats import _percentiles
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def _summarize_measurement(measurement: Mapping[str, Any], *, profile: PerfProfile) -> dict[str, Any]:
     samples = [float(item) for item in measurement.get('samples_ms', [])]
     total_attempts = int(measurement.get('total_attempts', len(samples)))
@@ -98,7 +103,7 @@ def _evaluate_relative_regression(profile: PerfProfile, metrics: Mapping[str, An
     baseline_file = baseline_root / profile.profile_id / 'result.json'
     if not baseline_file.exists():
         return {'evaluated': False, 'reason': f'missing baseline artifact {baseline_file}', 'passed': True}
-    baseline_payload = json.loads(baseline_file.read_text(encoding='utf-8'))
+    baseline_payload = json.loads(baseline_file.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     budget = dict(profile.relative_regression_budget)
     failures: list[str] = []
     checks: dict[str, Any] = {}

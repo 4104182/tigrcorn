@@ -11,12 +11,17 @@ from .artifacts import _jsonable
 from .models import PerfProfile
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 def main() -> None:
     from benchmarks.common import _rss_kib
     from benchmarks.registry import get_driver
 
     output = Path(sys.argv[1])
-    profile = PerfProfile(**json.load(sys.stdin))
+    profile = PerfProfile(**json.load(sys.stdin, parse_constant=_reject_json_constant))
     driver = get_driver(profile.driver)
     peak_before = _rss_kib()
     measurement = driver(profile, source_root=Path.cwd())

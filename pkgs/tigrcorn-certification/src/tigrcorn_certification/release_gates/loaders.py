@@ -2,14 +2,19 @@ from __future__ import annotations
 
 from .imports import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def load_certification_boundary(path: str | Path) -> dict[str, Any]:
-    return json.loads(Path(path).read_text(encoding='utf-8'))
+    return json.loads(Path(path).read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 
 def load_conformance_corpus(path: str | Path) -> dict[str, Any]:
-    return json.loads(Path(path).read_text(encoding='utf-8'))
+    return json.loads(Path(path).read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 def _load_json_payload(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding='utf-8'))
+    return json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 def _load_public_parser_flags() -> dict[str, dict[str, Any]]:
     import argparse
@@ -45,7 +50,7 @@ def _load_performance_metric_keys(artifact_root: Path, profile_ids: list[str]) -
         result_file = artifact_root / profile_id / 'result.json'
         if not result_file.exists():
             continue
-        payload = json.loads(result_file.read_text(encoding='utf-8'))
+        payload = json.loads(result_file.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
         metrics = payload.get('metrics', {})
         if isinstance(metrics, Mapping):
             metric_keys.update(str(key) for key in metrics)

@@ -9,6 +9,21 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 HARDENED_JSON_FILES = (
     "pkgs/tigrcorn-certification/src/tigrcorn_certification/perf_runner/runner.py",
     "src/tigrcorn/ssot_baseline.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/aioquic_preflight/helpers.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/artifacts.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/interop_runner/helpers.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/interop_runner/matrix.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/interop_runner/qlog.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/perf_runner/matrix.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/perf_runner/metrics.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/perf_runner/profile_worker.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/perf_runner/validation.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/release_gates/contract_registry.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/release_gates/independent.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/release_gates/loaders.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/release_gates/promotion.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/release_gates/promotion_sections.py",
+    "pkgs/tigrcorn-certification/src/tigrcorn_certification/supply_chain.py",
 )
 
 

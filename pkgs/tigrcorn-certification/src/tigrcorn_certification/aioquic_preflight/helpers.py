@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from .imports import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 class AioquicAdapterPreflightError(RuntimeError):
     """Raised when the aioquic adapter preflight fails and strict pass mode is enabled."""
 
@@ -11,7 +16,7 @@ def _now() -> str:
 
 
 def _load_json(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding='utf-8'))
+    return json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 
 def _dump_json(path: Path, payload: Any) -> None:

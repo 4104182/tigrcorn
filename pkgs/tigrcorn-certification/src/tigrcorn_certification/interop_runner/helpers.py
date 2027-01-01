@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from .imports import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def _apply_template(value: str, context: Mapping[str, str]) -> str:
     try:
         return value.format_map(context)
@@ -42,7 +47,7 @@ def _load_json_if_present(path: Path) -> Any:
     text = path.read_text(encoding='utf-8').strip()
     if not text:
         return None
-    return json.loads(text)
+    return json.loads(text, parse_constant=_reject_json_constant)
 
 
 
