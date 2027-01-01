@@ -9,6 +9,7 @@ class _PacketTraceWriter:
     def __init__(self, path: Path) -> None:
         self.path = path
         self._lock = threading.Lock()
+        self._closed = False
         self._handle = path.open('w', encoding='utf-8')
 
     def write(self, *, direction: str, transport: str, local: tuple[str, int], remote: tuple[str, int], payload: bytes) -> None:
@@ -22,14 +23,20 @@ class _PacketTraceWriter:
             'payload_hex': payload.hex(),
         }
         with self._lock:
+            if self._closed:
+                return
             self._handle.write(json.dumps(record, sort_keys=True, allow_nan=False) + '\n')
             self._handle.flush()
 
     def close(self) -> None:
-        try:
-            self._handle.close()
-        except Exception:
-            pass
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            try:
+                self._handle.close()
+            except Exception:
+                pass
 
 
 class _TCPRelay(threading.Thread):
@@ -67,14 +74,21 @@ class TCPRecordProxy:
         self.target_host = target_host
         self.target_port = target_port
         self._server = socket.socket(family, socket.SOCK_STREAM)
-        self._server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        if family == socket.AF_INET6:
-            self._server.bind((listen_host, listen_port, 0, 0))
-        else:
-            self._server.bind((listen_host, listen_port))
-        self._server.listen(5)
-        self._server.settimeout(0.2)
-        self._writer = _PacketTraceWriter(packet_trace_path)
+        try:
+            self._server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            if family == socket.AF_INET6:
+                self._server.bind((listen_host, listen_port, 0, 0))
+            else:
+                self._server.bind((listen_host, listen_port))
+            self._server.listen(5)
+            self._server.settimeout(0.2)
+            self._writer = _PacketTraceWriter(packet_trace_path)
+        except BaseException:
+            try:
+                self._server.close()
+            except OSError:
+                pass
+            raise
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._accept_loop, daemon=True)
         self._connections: list[tuple[socket.socket, socket.socket]] = []
@@ -132,16 +146,29 @@ class UDPRecordProxy:
         self.target_host = target_host
         self.target_port = target_port
         self._downstream = socket.socket(family, socket.SOCK_DGRAM)
-        self._upstream = socket.socket(family, socket.SOCK_DGRAM)
-        if family == socket.AF_INET6:
-            self._downstream.bind((listen_host, listen_port, 0, 0))
-            self._upstream.bind((listen_host, 0, 0, 0))
-        else:
-            self._downstream.bind((listen_host, listen_port))
-            self._upstream.bind((listen_host, 0))
-        self._downstream.setblocking(False)
-        self._upstream.setblocking(False)
-        self._writer = _PacketTraceWriter(packet_trace_path)
+        self._upstream: socket.socket | None = None
+        try:
+            self._upstream = socket.socket(family, socket.SOCK_DGRAM)
+            if family == socket.AF_INET6:
+                self._downstream.bind((listen_host, listen_port, 0, 0))
+                self._upstream.bind((listen_host, 0, 0, 0))
+            else:
+                self._downstream.bind((listen_host, listen_port))
+                self._upstream.bind((listen_host, 0))
+            self._downstream.setblocking(False)
+            self._upstream.setblocking(False)
+            self._writer = _PacketTraceWriter(packet_trace_path)
+        except BaseException:
+            try:
+                self._downstream.close()
+            except OSError:
+                pass
+            if self._upstream is not None:
+                try:
+                    self._upstream.close()
+                except OSError:
+                    pass
+            raise
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._loop, daemon=True)
         self._last_client: tuple[str, int] | None = None
