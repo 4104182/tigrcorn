@@ -6,6 +6,11 @@ import time
 from importlib import resources
 from typing import Any, Mapping
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 REQUIRED_ARTIFACT_SECTIONS: tuple[str, ...] = (
     "address_validation",
     "anti_amplification",
@@ -66,4 +71,4 @@ def _load_profile(profile: str) -> Mapping[str, Any]:
         from .runtime import QuicSecurityCertificationError
 
         raise QuicSecurityCertificationError(f"unknown QUIC security profile: {profile}") from exc
-    return json.loads(text)
+    return json.loads(text, parse_constant=_reject_json_constant)

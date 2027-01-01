@@ -10,6 +10,11 @@ from urllib.parse import parse_qs, urlparse
 from .h2_client import H2PriorKnowledgeClient, H2Response
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 ROOT = Path(__file__).parent / "client"
 TARGET_HOST = os.environ.get("TIGRCORN_H2_HOST", "tigrcorn-h2-app")
 TARGET_PORT = int(os.environ.get("TIGRCORN_H2_PORT", "8000"))
@@ -18,8 +23,8 @@ TARGET_PORT = int(os.environ.get("TIGRCORN_H2_PORT", "8000"))
 def _response_payload(response: H2Response) -> dict[str, object]:
     body_text = response.body.decode("utf-8", "replace")
     try:
-        body_json: object = json.loads(body_text)
-    except json.JSONDecodeError:
+        body_json: object = json.loads(body_text, parse_constant=_reject_json_constant)
+    except (json.JSONDecodeError, ValueError):
         body_json = None
     return {
         "stream_id": response.stream_id,
@@ -57,7 +62,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         length = int(self.headers.get("content-length", "0"))
-        payload = json.loads(self.rfile.read(length) or b"{}")
+        payload = json.loads(self.rfile.read(length) or b"{}", parse_constant=_reject_json_constant)
         target = payload.get("path", "/echo")
         body = payload.get("body", "")
         response = H2PriorKnowledgeClient(TARGET_HOST, TARGET_PORT).request(

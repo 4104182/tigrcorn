@@ -8,6 +8,11 @@ from typing import Any, Mapping
 
 from .helpers import _current_time_ms, _hash_bytes, _hash_text, _redact_mapping, _stable_artifact
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 class QuicSecurityCertificationError(ValueError):
     """Raised when QUIC operational security evidence fails closed."""
 
@@ -78,7 +83,7 @@ class QuicRetryTokenIssuer:
         expected = hmac.new(self.secret, body, hashlib.sha256).hexdigest().encode("ascii")
         if not hmac.compare_digest(mac, expected):
             raise QuicSecurityCertificationError("invalid retry token integrity")
-        payload = json.loads(body.decode("utf-8"))
+        payload = json.loads(body.decode("utf-8"), parse_constant=_reject_json_constant)
         token_address = tuple(payload["address"])
         if token_address != address:
             raise QuicSecurityCertificationError("retry token address mismatch")

@@ -5,6 +5,11 @@ from typing import Any
 import json
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 SCHEMA_NAME = "runtime-capability-registry.schema.json"
 
 
@@ -13,7 +18,7 @@ def read_schema_text() -> str:
 
 
 def load_schema() -> dict[str, Any]:
-    payload = json.loads(read_schema_text())
+    payload = json.loads(read_schema_text(), parse_constant=_reject_json_constant)
     if not isinstance(payload, dict):
         raise ValueError(f"{SCHEMA_NAME} did not contain a JSON object")
     return payload

@@ -7,6 +7,11 @@ import runpy
 from pathlib import Path
 from typing import Any, Mapping
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 try:  # pragma: no cover
     import tomllib  # type: ignore[attr-defined]
 except Exception:  # pragma: no cover
@@ -49,7 +54,7 @@ def load_config_file(path: str | Path | None) -> dict[str, Any]:
         raise ConfigFileError(f'config file does not exist: {config_path}')
     suffix = config_path.suffix.lower()
     if suffix == '.json':
-        return json.loads(config_path.read_text(encoding='utf-8'))
+        return json.loads(config_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     if suffix in {'.yaml', '.yml'}:
         if yaml is None:
             raise ConfigFileError(

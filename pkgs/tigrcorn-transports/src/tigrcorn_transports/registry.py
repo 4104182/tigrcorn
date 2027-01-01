@@ -8,6 +8,11 @@ from typing import Any, Iterable, Mapping
 from .base import TransportDescriptor
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 TRANSPORTS = {
     "tcp": TransportDescriptor(name="tcp", multiplexed=False),
     "udp": TransportDescriptor(name="udp", multiplexed=False),
@@ -451,7 +456,7 @@ def _load_profile(profile: str) -> Mapping[str, Any]:
         text = resources.files("tigrcorn.profiles").joinpath(profile_name).read_text(encoding="utf-8")
     except (FileNotFoundError, ModuleNotFoundError) as exc:
         raise TransportDomainError(f"unknown transport profile: {profile}") from exc
-    return json.loads(text)
+    return json.loads(text, parse_constant=_reject_json_constant)
 
 
 def _normalize_listener_kind(kind: str) -> str:

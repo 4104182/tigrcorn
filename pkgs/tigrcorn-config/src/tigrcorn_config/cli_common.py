@@ -4,6 +4,11 @@ import argparse
 import json
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 
 
 def _add_flag_pair(
@@ -28,8 +33,8 @@ def _add_flag_pair(
 
 def _json_object(value: str) -> dict[str, object]:
     try:
-        parsed = json.loads(value)
-    except json.JSONDecodeError as exc:
+        parsed = json.loads(value, parse_constant=_reject_json_constant)
+    except (json.JSONDecodeError, ValueError) as exc:
         raise argparse.ArgumentTypeError(f"invalid JSON object: {exc.msg}") from exc
     if not isinstance(parsed, dict):
         raise argparse.ArgumentTypeError("value must be a JSON object")
