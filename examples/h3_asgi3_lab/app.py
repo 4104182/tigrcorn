@@ -5,7 +5,7 @@ from typing import Any
 
 
 def _json_bytes(payload: dict[str, Any]) -> bytes:
-    return json.dumps(payload, sort_keys=True).encode("utf-8")
+    return json.dumps(payload, sort_keys=True, allow_nan=False).encode("utf-8")
 
 
 def _scope_view(scope: dict[str, Any]) -> dict[str, Any]:

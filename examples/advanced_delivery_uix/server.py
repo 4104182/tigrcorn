@@ -56,7 +56,7 @@ async def _read_body(receive) -> tuple[bytes, int, bool]:
 
 
 async def _json(send, payload: dict[str, Any], status: int = 200) -> None:
-    body = json.dumps(payload, indent=2, sort_keys=True).encode("utf-8")
+    body = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False).encode("utf-8")
     await send({
         "type": "http.response.start",
         "status": status,

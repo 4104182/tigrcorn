@@ -37,7 +37,7 @@ def _inspect_capabilities(argv: list[str]) -> int:
     payload = capabilities.export(profile=ns.profile)
     if not ns.as_json:
         parser.error("inspect capabilities currently requires --json")
-    print(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+    print(json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False))
     return 0
 
 

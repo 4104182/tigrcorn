@@ -26,7 +26,7 @@ def _load_json(path: Path) -> dict[str, Any]:
 
 def _write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _version() -> str:
@@ -153,7 +153,7 @@ def _build_pages(version: str, release_auto: dict[str, Any]) -> None:
       <li><a href="docs/conformance/risk_stat.md">Risk status</a></li>
       <li><a href="docs/review/conformance/state/CURRENT_REPOSITORY_STATE.md">Current repository state</a></li>
     </ul>
-    <pre>{html.escape(json.dumps(release_auto, indent=2, sort_keys=True))}</pre>
+    <pre>{html.escape(json.dumps(release_auto, indent=2, sort_keys=True, allow_nan=False))}</pre>
   </body>
 </html>
 """

@@ -31,7 +31,7 @@ def _jsonable(value: Any) -> Any:
 
 def _write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _parser_rows() -> dict[str, str | None]:

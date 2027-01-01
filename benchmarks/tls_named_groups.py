@@ -48,6 +48,6 @@ if __name__ == "__main__":
                         mean_cpu_ms=round(sum(cpu) / len(cpu), 3),
                         handshake_bytes=median(wire),
                         python_peak_bytes=peak,
-                    )
+                    ), allow_nan=False
                 )
             )

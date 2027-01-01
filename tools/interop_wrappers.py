@@ -210,4 +210,4 @@ def describe_wrapper_registry() -> dict[str, Any]:
 
 def write_wrapper_registry_json(path: str | Path) -> None:
     target = Path(path)
-    target.write_text(json.dumps(describe_wrapper_registry(), indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    target.write_text(json.dumps(describe_wrapper_registry(), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')

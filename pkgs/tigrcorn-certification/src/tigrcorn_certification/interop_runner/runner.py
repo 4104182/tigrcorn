@@ -38,7 +38,7 @@ class ExternalInteropRunner(ExternalInteropScenarioMixin):
                 'generated_at': datetime.now(timezone.utc).isoformat(),
                 'dimensions': summarize_matrix_dimensions(self.matrix),
                 'environment': self.environment_manifest,
-                'matrix_sha256': _sha256_bytes(json.dumps(_matrix_to_json(self.matrix), sort_keys=True).encode('utf-8')),
+                'matrix_sha256': _sha256_bytes(json.dumps(_matrix_to_json(self.matrix), sort_keys=True, allow_nan=False).encode('utf-8')),
                 'wrapper_families': wrapper_families,
             },
         )

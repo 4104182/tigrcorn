@@ -61,7 +61,7 @@ def _load_json(path: Path) -> Any:
 
 
 def _write_json(path: Path, payload: Any) -> None:
-    path.write_text(json.dumps(payload, indent=2, sort_keys=False, default=_json_default) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(payload, indent=2, sort_keys=False, default=_json_default, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _replace_paths(value: Any, old: str, new: str) -> Any:

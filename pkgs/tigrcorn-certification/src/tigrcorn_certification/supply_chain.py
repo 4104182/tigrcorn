@@ -224,7 +224,7 @@ def write_supply_chain_release_bundle(
     written: dict[str, Path] = {}
     for name, payload in sorted(payloads.items()):
         path = root / name
-        rendered = json.dumps(payload, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+        rendered = json.dumps(payload, ensure_ascii=True, separators=(",", ":"), sort_keys=True, allow_nan=False)
         path.write_text(rendered, encoding="utf-8", newline="\n")
         written[name] = path
     return written
@@ -249,7 +249,7 @@ def validate_release_bundle(
         try:
             text = path.read_text(encoding="utf-8")
             payloads[key] = json.loads(text, parse_constant=_reject_json_constant)
-            canonical = json.dumps(payloads[key], ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+            canonical = json.dumps(payloads[key], ensure_ascii=True, separators=(",", ":"), sort_keys=True, allow_nan=False)
             if text != canonical:
                 failures.append(f"{filename} is not canonical JSON")
         except Exception as exc:

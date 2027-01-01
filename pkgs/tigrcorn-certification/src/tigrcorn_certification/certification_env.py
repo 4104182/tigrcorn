@@ -253,10 +253,10 @@ def write_certification_environment_bundle(
         environment_file=environment_file,
     )
     summary = _bundle_summary(index)
-    (bundle_path / 'environment.json').write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
-    (bundle_path / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (bundle_path / 'index.json').write_text(json.dumps(index, indent=2) + '\n', encoding='utf-8')
-    (bundle_path / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
+    (bundle_path / 'environment.json').write_text(json.dumps(snapshot, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    (bundle_path / 'manifest.json').write_text(json.dumps(manifest, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    (bundle_path / 'index.json').write_text(json.dumps(index, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    (bundle_path / 'summary.json').write_text(json.dumps(summary, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     (bundle_path / 'README.md').write_text(_bundle_readme(snapshot, workflow_path=workflow_path, wrapper_path=wrapper_path), encoding='utf-8')
     bootstrap = bundle_path / 'bootstrap.sh'
     bootstrap.write_text(_bootstrap_script(snapshot), encoding='utf-8')
@@ -363,7 +363,7 @@ def write_status_documents(
     )
     markdown = build_status_markdown(payload)
     (repo_root / status_doc).write_text(markdown, encoding='utf-8')
-    (repo_root / status_json).write_text(json.dumps(payload, indent=2) + '\n', encoding='utf-8')
+    (repo_root / status_json).write_text(json.dumps(payload, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     (repo_root / delivery_notes).write_text(
         '# Delivery notes — certification environment freeze\n\n'
         'This checkpoint freezes the strict-promotion installation contract, adds a certification-environment bundle, and wires the requirement into a release-workflow guard and a local checkpoint wrapper.\n\n'

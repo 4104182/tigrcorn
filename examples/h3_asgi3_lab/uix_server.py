@@ -100,7 +100,7 @@ class H3LabHandler(SimpleHTTPRequestHandler):
                 result = _run_h3_probe(requested)
             except Exception as exc:
                 result = {"ok": False, "error": str(exc)}
-            body = json.dumps(result, indent=2, sort_keys=True).encode("utf-8")
+            body = json.dumps(result, indent=2, sort_keys=True, allow_nan=False).encode("utf-8")
             self.send_response(200)
             self.send_header("content-type", "application/json")
             self.send_header("cache-control", "no-store")

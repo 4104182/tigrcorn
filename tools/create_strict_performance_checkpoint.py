@@ -132,7 +132,7 @@ def update_matrix_contract() -> None:
         budget['absolute_rss_slack_kib'] = float(budget.get('absolute_rss_slack_kib', 2048.0))
         profile['relative_regression_budget'] = budget
 
-    MATRIX_PATH.write_text(json.dumps(payload, indent=2, sort_keys=False) + '\n', encoding='utf-8')
+    MATRIX_PATH.write_text(json.dumps(payload, indent=2, sort_keys=False, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def main() -> None:

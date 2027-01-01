@@ -109,7 +109,7 @@ def _load_json(path: Path):
     return json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 def _write_json(path: Path, payload):
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 def _rel(path: Path) -> str:
     return str(path.relative_to(ROOT))
@@ -156,7 +156,7 @@ def main() -> int:
             'minimum_certified': True,
             'scope': item['scope'],
         })
-        clone = json.loads(json.dumps(release_scenarios[item['source_ref']]), parse_constant=_reject_json_constant)
+        clone = json.loads(json.dumps(release_scenarios[item['source_ref']], allow_nan=False), parse_constant=_reject_json_constant)
         clone['id'] = item['corpus_id']
         clone['feature'] = 'intermediary-proxy-minimum-certified'
         clone['metadata']['matrix_kind'] = 'minimum-certified-intermediary-proxy'

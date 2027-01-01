@@ -72,7 +72,7 @@ def _write_server_material(out_dir: Path, server_name: str) -> dict[str, str]:
         "certfile": str(cert_path),
         "keyfile": str(key_path),
     }
-    (out_dir / "cert-hash.json").write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+    (out_dir / "cert-hash.json").write_text(json.dumps(payload, sort_keys=True, allow_nan=False), encoding="utf-8")
     return payload
 
 
@@ -82,7 +82,7 @@ def main() -> None:
     parser.add_argument("--server-name", default="localhost")
     args = parser.parse_args()
     payload = _write_server_material(Path(args.out), args.server_name)
-    print(json.dumps(payload, sort_keys=True))
+    print(json.dumps(payload, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":

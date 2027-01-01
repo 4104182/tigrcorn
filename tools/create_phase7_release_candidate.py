@@ -24,7 +24,7 @@ def load_json(path: Path) -> Any:
 
 
 def dump_json(path: Path, obj: Any) -> None:
-    path.write_text(json.dumps(obj, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _rewrite_release_paths(value: Any, *, key: str | None = None) -> Any:

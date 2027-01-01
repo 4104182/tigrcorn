@@ -18,7 +18,7 @@ STATUS_MD = CONFORMANCE / 'PHASE8_STRICT_PROMOTION_TARGET_STATUS.md'
 
 
 def dump_json(path: Path, payload: Any) -> None:
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def normalize_paths(value: Any) -> Any:

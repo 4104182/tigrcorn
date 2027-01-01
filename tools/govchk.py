@@ -116,7 +116,7 @@ def cmd_state(target: str) -> int:
         "state": state.get("state", "unknown"),
         "marker": rel(marker) if marker is not None else None,
         "reason": state.get("reason"),
-    }, indent=2))
+    }, indent=2, allow_nan=False))
     return 0
 
 

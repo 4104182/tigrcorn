@@ -119,7 +119,7 @@ def _update_index(canonical_root: Path, summary: Any, *, source_bundle: str) -> 
             "skipped": 0,
         }
     )
-    index_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    index_path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def _update_manifest(canonical_root: Path, matrix: Any, *, source_bundle: str) -> None:
@@ -147,7 +147,7 @@ def _update_manifest(canonical_root: Path, matrix: Any, *, source_bundle: str) -
         "matrix_sha256": sha256(MATRIX_PATH.read_bytes()).hexdigest(),
         "source_bundles": source_bundles,
     }
-    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def _update_bundle_index() -> None:
@@ -161,7 +161,7 @@ def _update_bundle_index() -> None:
         notes.append(replacement)
     payload["generated_at"] = datetime.now(timezone.utc).isoformat()
     payload["notes"] = notes
-    BUNDLE_INDEX_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    BUNDLE_INDEX_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def _enable_matrix_entries(scenario_ids: set[str]) -> None:
@@ -180,7 +180,7 @@ def _enable_matrix_entries(scenario_ids: set[str]) -> None:
             metadata.pop("blocking_reason", None)
         changed = True
     if changed:
-        MATRIX_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        MATRIX_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:

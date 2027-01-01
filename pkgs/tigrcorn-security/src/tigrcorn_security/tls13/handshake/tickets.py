@@ -16,7 +16,7 @@ def _ticket_protection_key(private_key_pem: bytes | None, certificate_pem: bytes
 
 
 def _seal_ticket(ticket_key: bytes, payload: dict[str, object]) -> bytes:
-    serialized = json.dumps(payload, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    serialized = json.dumps(payload, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')
     mac = hmac.new(ticket_key, serialized, hashlib.sha256).digest()
     return b'TGT1' + mac + serialized
 

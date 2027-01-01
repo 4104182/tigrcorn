@@ -91,7 +91,7 @@ def output_directory_contract() -> dict[str, Any]:
 
 def canonical_json(data: Mapping[str, Any]) -> str:
     normalized = normalize_nondeterminism(data)
-    return json.dumps(normalized, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+    return json.dumps(normalized, ensure_ascii=True, separators=(",", ":"), sort_keys=True, allow_nan=False)
 
 
 def build_artifact(name: str, payload: Mapping[str, Any]) -> CertificationArtifact:

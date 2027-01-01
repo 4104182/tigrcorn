@@ -107,7 +107,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
         except Exception as exc:  # pragma: no cover - diagnostic path for the UI
             payload = {"error": repr(exc)}
             status = 502
-        body = json.dumps(payload, indent=2).encode("utf-8")
+        body = json.dumps(payload, indent=2, allow_nan=False).encode("utf-8")
         self.send_response(status)
         self.send_header("content-type", "application/json; charset=utf-8")
         self.send_header("cache-control", "no-store")

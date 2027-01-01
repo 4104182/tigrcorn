@@ -25,7 +25,7 @@ async def _read_body(receive) -> bytes:
 
 
 async def _json(send, payload: dict[str, object], *, status: int = 200) -> None:
-    body = json.dumps(payload, indent=2, sort_keys=True).encode("utf-8")
+    body = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False).encode("utf-8")
     await send(
         {
             "type": "http.response.start",
@@ -60,7 +60,7 @@ async def _stream(send, scope: dict[str, object]) -> None:
         await send(
             {
                 "type": "http.response.body",
-                "body": (json.dumps(chunk, sort_keys=True) + "\n").encode("utf-8"),
+                "body": (json.dumps(chunk, sort_keys=True, allow_nan=False) + "\n").encode("utf-8"),
                 "more_body": True,
             }
         )

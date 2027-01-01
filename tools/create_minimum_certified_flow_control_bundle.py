@@ -107,7 +107,7 @@ def _load_json(path: Path):
     return json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 def _write_json(path: Path, payload):
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding='utf-8')
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding='utf-8')
 
 def _rel(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
@@ -165,7 +165,7 @@ def main() -> int:
             'flow_control_certified_scope': mapping['feature'],
             'release_gate_eligible': True,
         })
-        clone = json.loads(json.dumps(release_scenarios[mapping['source']]), parse_constant=_reject_json_constant)
+        clone = json.loads(json.dumps(release_scenarios[mapping['source']], allow_nan=False), parse_constant=_reject_json_constant)
         clone['id'] = mapping['id']
         clone['feature'] = mapping['feature']
         clone['metadata']['source_independent_scenario'] = mapping['source']
