@@ -140,6 +140,12 @@ def local_http11_target(source_root: Path, *, path: str = "/plain") -> Iterator[
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait(timeout=5.0)
+            for stream in (process.stdout, process.stderr):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except (OSError, ValueError):
+                        pass
 
 
 def run_command(command: list[str], *, cwd: Path, timeout: float) -> subprocess.CompletedProcess[str]:

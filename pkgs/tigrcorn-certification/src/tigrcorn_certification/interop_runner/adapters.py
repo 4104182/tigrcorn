@@ -128,9 +128,10 @@ class SubprocessPeerAdapter(BasePeerAdapter):
         stdout_path: Path,
         stderr_path: Path,
     ) -> tuple[_ManagedProcess, InteropProcessResult]:
-        stdout_handle = stdout_path.open('w', encoding='utf-8', errors='replace')
-        stderr_handle = stderr_path.open('w', encoding='utf-8', errors='replace')
-        try:
+        with (
+            stdout_path.open('w', encoding='utf-8', errors='replace') as stdout_handle,
+            stderr_path.open('w', encoding='utf-8', errors='replace') as stderr_handle,
+        ):
             process = subprocess.Popen(
                 spec.command,
                 cwd=str(cwd) if cwd is not None else None,
@@ -139,9 +140,6 @@ class SubprocessPeerAdapter(BasePeerAdapter):
                 stderr=stderr_handle,
                 text=True,
             )
-        finally:
-            stdout_handle.close()
-            stderr_handle.close()
         managed = _ManagedProcess(process, stdout_path, stderr_path)
         error = _wait_for_server_ready(
             spec=spec,
