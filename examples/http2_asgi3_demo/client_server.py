@@ -84,7 +84,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
         return results
 
     def _write_json(self, payload: dict[str, object]) -> None:
-        body = json.dumps(payload, indent=2, sort_keys=True).encode("utf-8")
+        body = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False).encode("utf-8")
         self.send_response(HTTPStatus.OK)
         self.send_header("content-type", "application/json; charset=utf-8")
         self.send_header("cache-control", "no-store")

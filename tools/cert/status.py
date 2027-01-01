@@ -22,7 +22,7 @@ def main() -> int:
         "strict_release_gates": {"passed": strict.passed, "failures": strict.failures},
         "promotion_target": {"passed": promotion.passed},
     }
-    print(json.dumps(payload, indent=2))
+    print(json.dumps(payload, indent=2, allow_nan=False))
     return 0 if authoritative.passed and strict.passed and promotion.passed else 1
 
 

@@ -123,7 +123,7 @@ class OtelExporter:
         }
 
     def _post_json(self, payload: dict[str, Any]) -> None:
-        body = json.dumps(payload, sort_keys=True).encode('utf-8')
+        body = json.dumps(payload, sort_keys=True, allow_nan=False).encode('utf-8')
         request = urllib.request.Request(self.endpoint, data=body, method='POST', headers={'content-type': 'application/json'})
         with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310
             response.read()

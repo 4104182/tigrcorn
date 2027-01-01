@@ -171,7 +171,7 @@ def main():
                 "report": path.relative_to(root).as_posix(),
                 **artifact["counts"],
                 "exit_code": status,
-            }
+            }, allow_nan=False
         )
     )
     return status

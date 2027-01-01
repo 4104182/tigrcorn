@@ -34,9 +34,9 @@ def _write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     value = _jsonable(payload)
     if path.is_relative_to(ROOT / '.ssot'):
-        rendered = json.dumps(value, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+        rendered = json.dumps(value, ensure_ascii=False, separators=(',', ':'), sort_keys=True, allow_nan=False)
     else:
-        rendered = json.dumps(value, indent=2, sort_keys=True) + '\n'
+        rendered = json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n'
     path.write_text(rendered, encoding='utf-8')
 
 

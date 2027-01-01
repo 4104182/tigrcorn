@@ -51,7 +51,7 @@ async def _json(send, payload: dict[str, Any], status: int = 200) -> None:
     await send(
         {
             "type": "http.response.body",
-            "body": json.dumps(payload, indent=2).encode("utf-8"),
+            "body": json.dumps(payload, indent=2, allow_nan=False).encode("utf-8"),
             "more_body": False,
         }
     )

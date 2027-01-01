@@ -79,7 +79,7 @@ def hash_source_tree(source_root: str | Path) -> str:
             if path.suffix in {'.pyc', '.pyo'} or not path.is_file():
                 continue
             entries.append((str(path.relative_to(source_root)), _sha256_path(path)))
-    return _sha256_bytes(json.dumps(entries, separators=(',', ':')).encode('utf-8'))
+    return _sha256_bytes(json.dumps(entries, separators=(',', ':'), allow_nan=False).encode('utf-8'))
 def _validate_process_provenance(spec: InteropProcessSpec) -> None:
     if spec.provenance_kind not in VALID_PROVENANCE_KINDS:
         raise InteropRunnerError(f'invalid provenance_kind for {spec.name}: {spec.provenance_kind!r}')

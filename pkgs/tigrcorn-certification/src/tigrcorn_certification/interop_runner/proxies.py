@@ -22,7 +22,7 @@ class _PacketTraceWriter:
             'payload_hex': payload.hex(),
         }
         with self._lock:
-            self._handle.write(json.dumps(record, sort_keys=True) + '\n')
+            self._handle.write(json.dumps(record, sort_keys=True, allow_nan=False) + '\n')
             self._handle.flush()
 
     def close(self) -> None:

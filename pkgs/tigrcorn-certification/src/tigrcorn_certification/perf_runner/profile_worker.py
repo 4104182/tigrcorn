@@ -30,7 +30,7 @@ def main() -> None:
         'worker_pid': os.getpid(),
         'worker_peak_before_workload_kib': peak_before,
     }
-    output.write_text(json.dumps(_jsonable(measurement)), encoding='utf-8')
+    output.write_text(json.dumps(_jsonable(measurement), allow_nan=False), encoding='utf-8')
 
 
 if __name__ == '__main__':

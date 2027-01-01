@@ -63,7 +63,7 @@ def _load_registry() -> dict[str, Any]:
 
 def _save_registry(registry: dict[str, Any]) -> None:
     REGISTRY_PATH.write_text(
-        json.dumps(registry, sort_keys=True, separators=(",", ":"), ensure_ascii=False),
+        json.dumps(registry, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False),
         encoding="utf-8",
     )
 
@@ -292,4 +292,4 @@ def repair() -> dict[str, int]:
 
 
 if __name__ == "__main__":
-    print(json.dumps(repair(), indent=2, sort_keys=True))
+    print(json.dumps(repair(), indent=2, sort_keys=True, allow_nan=False))

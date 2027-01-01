@@ -71,7 +71,7 @@ async def http(scope, receive, send) -> None:
         return
 
     if path == "/state":
-        body = json.dumps(STATE, sort_keys=True).encode("utf-8") + b"\n"
+        body = json.dumps(STATE, sort_keys=True, allow_nan=False).encode("utf-8") + b"\n"
         await respond(send, body, content_type=b"application/json")
         return
 

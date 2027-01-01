@@ -30,7 +30,7 @@ def _load_json(path: Path) -> Any:
 
 
 def _write_json(path: Path, payload: Any) -> None:
-    path.write_text(json.dumps(payload, indent=2, sort_keys=False) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(payload, indent=2, sort_keys=False, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _relative(path: Path) -> str:
@@ -219,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     bundle_root = Path(argv[0]) if argv else ROOT / 'docs' / 'review' / 'conformance' / 'releases' / '0.3.9' / 'release-0.3.9' / 'tigrcorn-independent-certification-release-matrix'
     retrofitted, total = retrofit_bundle(bundle_root)
-    print(json.dumps({'bundle_root': _relative(bundle_root), 'retrofitted_scenarios': retrofitted, 'total_scenarios': total}, indent=2))
+    print(json.dumps({'bundle_root': _relative(bundle_root), 'retrofitted_scenarios': retrofitted, 'total_scenarios': total}, indent=2, allow_nan=False))
     return 0
 
 

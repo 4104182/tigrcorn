@@ -24,7 +24,7 @@ OUT = ROOT / 'docs' / 'review' / 'conformance' / 'phase3_transport_core'
 def _write_json(name: str, payload: object) -> None:
     path = OUT / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=False) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(payload, indent=2, sort_keys=False, allow_nan=False) + '\n', encoding='utf-8')
 
 
 

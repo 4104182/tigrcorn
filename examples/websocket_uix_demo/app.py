@@ -19,7 +19,7 @@ def _now_ms() -> int:
 
 
 def _json_bytes(payload: dict[str, Any]) -> bytes:
-    return json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    return json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=False).encode("utf-8")
 
 
 async def _send_json(send: Any, status: int, payload: dict[str, Any]) -> None:
@@ -100,7 +100,7 @@ class WebSocketHub:
         await self.broadcast("presence", {"action": "leave", "peer": self._public_peer(peer)})
 
     async def emit(self, peer: Peer, event: str, payload: dict[str, Any]) -> None:
-        await peer.send({"type": "websocket.send", "text": json.dumps({"event": event, "ts": _now_ms(), **payload})})
+        await peer.send({"type": "websocket.send", "text": json.dumps({"event": event, "ts": _now_ms(), **payload}, allow_nan=False)})
 
     async def broadcast(self, event: str, payload: dict[str, Any], *, skip: str | None = None) -> None:
         async with self._lock:

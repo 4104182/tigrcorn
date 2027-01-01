@@ -100,7 +100,7 @@ def certify_static_main(
     except (StaticCertificationCommandError, StaticSecurityCertificationError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+    print(json.dumps(result, sort_keys=True, separators=(",", ":"), allow_nan=False))
     return 0
 
 

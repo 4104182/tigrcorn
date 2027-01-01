@@ -28,7 +28,7 @@ def _measure_profile(profile: PerfProfile, source_root: Path) -> dict[str, Any]:
         try:
             subprocess.run(
                 [sys.executable, '-m', 'tigrcorn_certification.perf_runner.profile_worker', str(output)],
-                input=json.dumps(asdict(profile)),
+                input=json.dumps(asdict(profile), allow_nan=False),
                 text=True,
                 cwd=source_root,
                 check=True,

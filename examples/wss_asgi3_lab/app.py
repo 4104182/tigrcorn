@@ -12,7 +12,7 @@ SERVER_STARTED_AT = datetime.now(UTC)
 
 
 def _json_bytes(payload: dict[str, Any]) -> bytes:
-    return json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    return json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=False).encode("utf-8")
 
 
 async def _send_json_response(send, status: int, payload: dict[str, Any]) -> None:
@@ -77,7 +77,7 @@ async def _websocket(scope: dict[str, Any], receive, send) -> None:
                     "client": client_name,
                     "server_time": datetime.now(UTC).isoformat(),
                     "extensions": sorted((scope.get("extensions") or {}).keys()),
-                }
+                }, allow_nan=False
             ),
         }
     )
@@ -110,7 +110,7 @@ async def _websocket(scope: dict[str, Any], receive, send) -> None:
                                 "count": count,
                                 "payload": text,
                                 "server_time": datetime.now(UTC).isoformat(),
-                            }
+                            }, allow_nan=False
                         ),
                     }
                 )
@@ -128,7 +128,7 @@ async def _websocket(scope: dict[str, Any], receive, send) -> None:
                                 "count": count,
                                 "bytes": len(payload),
                                 "server_time": datetime.now(UTC).isoformat(),
-                            }
+                            }, allow_nan=False
                         ),
                     }
                 )
@@ -144,7 +144,7 @@ async def _tick(send) -> None:
         await send(
             {
                 "type": "websocket.send",
-                "text": json.dumps({"kind": "tick", "server_time": datetime.now(UTC).isoformat()}),
+                "text": json.dumps({"kind": "tick", "server_time": datetime.now(UTC).isoformat()}, allow_nan=False),
             }
         )
 

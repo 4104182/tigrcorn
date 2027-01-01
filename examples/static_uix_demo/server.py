@@ -48,7 +48,7 @@ static_app = StaticFilesApp(
 
 
 def _json_bytes(payload: dict[str, Any]) -> bytes:
-    return json.dumps(payload, indent=2, sort_keys=True).encode("utf-8")
+    return json.dumps(payload, indent=2, sort_keys=True, allow_nan=False).encode("utf-8")
 
 
 async def _send_json(send, payload: dict[str, Any], status: int = 200) -> None:

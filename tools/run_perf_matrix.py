@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         lanes: dict[str, list[str]] = {}
         for profile in matrix.profiles:
             lanes.setdefault(profile.lane, []).append(profile.profile_id)
-        print(json.dumps(lanes, indent=2, sort_keys=True))
+        print(json.dumps(lanes, indent=2, sort_keys=True, allow_nan=False))
         return 0
     if ns.validate:
         failures = validate_performance_artifacts(
@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     if summary.shuffle_seed is not None:
         output['shuffle_seed'] = summary.shuffle_seed
         output['execution_order'] = summary.execution_order
-    print(json.dumps(output, indent=2, sort_keys=True))
+    print(json.dumps(output, indent=2, sort_keys=True, allow_nan=False))
     return 0 if summary.failed == 0 else 1
 
 

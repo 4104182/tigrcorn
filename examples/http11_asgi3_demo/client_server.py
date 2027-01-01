@@ -49,7 +49,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
             "request": request.decode("ascii"),
             "response": b"".join(chunks).decode("latin1", "replace"),
         }
-        body = json.dumps(payload, indent=2).encode("utf-8")
+        body = json.dumps(payload, indent=2, allow_nan=False).encode("utf-8")
         self.send_response(200)
         self.send_header("content-type", "application/json; charset=utf-8")
         self.send_header("cache-control", "no-store")

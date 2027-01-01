@@ -64,7 +64,7 @@ class QuicRetryTokenIssuer:
             "odcid": original_destination_connection_id.hex(),
             "version": 1,
         }
-        body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        body = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
         mac = hmac.new(self.secret, body, hashlib.sha256).hexdigest().encode("ascii")
         return body + b"." + mac
 

@@ -109,7 +109,7 @@ def _write_profile_artifacts(
         'correctness.json': dict(correctness),
     }
     for filename, payload in files.items():
-        (profile_dir / filename).write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True) + '\n', encoding='utf-8')
+        (profile_dir / filename).write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
     _write_samples_csv(profile_dir / 'raw_samples.csv', measurement.get('samples_ms', []))
 
 
@@ -155,5 +155,5 @@ def _write_run_summary(
     }
     if shuffle_metadata is not None:
         payload['shuffle'] = dict(shuffle_metadata)
-    (artifact_root / 'summary.json').write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True) + '\n', encoding='utf-8')
-    (artifact_root / 'index.json').write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (artifact_root / 'summary.json').write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    (artifact_root / 'index.json').write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
