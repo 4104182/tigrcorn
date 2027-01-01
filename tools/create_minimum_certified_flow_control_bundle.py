@@ -7,6 +7,11 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_ROOT = ROOT / "docs/review/conformance/releases/0.3.6/release-0.3.6"
 INDEPENDENT_ROOT = RELEASE_ROOT / "tigrcorn-independent-certification-release-matrix"
@@ -99,7 +104,7 @@ MAPPINGS = [
 ]
 
 def _load_json(path: Path):
-    return json.loads(path.read_text(encoding='utf-8'))
+    return json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 def _write_json(path: Path, payload):
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding='utf-8')
@@ -160,7 +165,7 @@ def main() -> int:
             'flow_control_certified_scope': mapping['feature'],
             'release_gate_eligible': True,
         })
-        clone = json.loads(json.dumps(release_scenarios[mapping['source']]))
+        clone = json.loads(json.dumps(release_scenarios[mapping['source']]), parse_constant=_reject_json_constant)
         clone['id'] = mapping['id']
         clone['feature'] = mapping['feature']
         clone['metadata']['source_independent_scenario'] = mapping['source']

@@ -7,6 +7,11 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_ROOT = ROOT / 'docs/review/conformance/releases/0.3.6/release-0.3.6'
 INDEPENDENT_ROOT = RELEASE_ROOT / 'tigrcorn-independent-certification-release-matrix'
@@ -101,7 +106,7 @@ SUPPLEMENTAL_VECTORS = [
 ]
 
 def _load_json(path: Path):
-    return json.loads(path.read_text(encoding='utf-8'))
+    return json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 def _write_json(path: Path, payload):
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
@@ -151,7 +156,7 @@ def main() -> int:
             'minimum_certified': True,
             'scope': item['scope'],
         })
-        clone = json.loads(json.dumps(release_scenarios[item['source_ref']]))
+        clone = json.loads(json.dumps(release_scenarios[item['source_ref']]), parse_constant=_reject_json_constant)
         clone['id'] = item['corpus_id']
         clone['feature'] = 'intermediary-proxy-minimum-certified'
         clone['metadata']['matrix_kind'] = 'minimum-certified-intermediary-proxy'

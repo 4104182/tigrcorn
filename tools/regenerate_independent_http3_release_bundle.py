@@ -11,6 +11,11 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 if str(SRC) not in sys.path:
@@ -87,7 +92,7 @@ def _copytree_replace(source: Path, destination: Path) -> None:
 def _update_index(canonical_root: Path, summary: Any, *, source_bundle: str) -> None:
     index_path = canonical_root / "index.json"
     if index_path.exists():
-        payload = json.loads(index_path.read_text(encoding="utf-8"))
+        payload = json.loads(index_path.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
     else:
         payload = {"scenarios": []}
     scenarios = {item["id"]: dict(item) for item in payload.get("scenarios", []) if isinstance(item, dict) and item.get("id")}
@@ -119,7 +124,7 @@ def _update_index(canonical_root: Path, summary: Any, *, source_bundle: str) -> 
 
 def _update_manifest(canonical_root: Path, matrix: Any, *, source_bundle: str) -> None:
     manifest_path = canonical_root / "manifest.json"
-    existing = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    existing = json.loads(manifest_path.read_text(encoding="utf-8"), parse_constant=_reject_json_constant) if manifest_path.exists() else {}
     source_bundles = [str(item) for item in existing.get("source_bundles", []) if isinstance(item, str)]
     if source_bundle not in source_bundles:
         source_bundles.append(source_bundle)
@@ -148,7 +153,7 @@ def _update_manifest(canonical_root: Path, matrix: Any, *, source_bundle: str) -
 def _update_bundle_index() -> None:
     if not BUNDLE_INDEX_PATH.exists():
         return
-    payload = json.loads(BUNDLE_INDEX_PATH.read_text(encoding="utf-8"))
+    payload = json.loads(BUNDLE_INDEX_PATH.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
     notes = [str(item) for item in payload.get("notes", []) if isinstance(item, str)]
     replacement = "The independent certification matrix includes preserved passing artifacts for all declared third-party HTTP/3 / RFC 9220 scenarios once this bundle has been regenerated and promoted."
     notes = [replacement if "disabled third-party HTTP/3 / RFC 9220" in item else item for item in notes]
@@ -160,7 +165,7 @@ def _update_bundle_index() -> None:
 
 
 def _enable_matrix_entries(scenario_ids: set[str]) -> None:
-    payload = json.loads(MATRIX_PATH.read_text(encoding="utf-8"))
+    payload = json.loads(MATRIX_PATH.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
     changed = False
     for scenario in payload.get("scenarios", payload.get("matrix", {}).get("scenarios", [])):
         if not isinstance(scenario, dict) or scenario.get("id") not in scenario_ids:

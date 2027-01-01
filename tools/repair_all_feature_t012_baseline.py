@@ -7,6 +7,11 @@ import re
 from typing import Any
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_PATH = ROOT / ".ssot" / "registry.json"
 BASELINE_TIERS = ("T0", "T1", "T2")
@@ -53,7 +58,7 @@ BASELINE_EVIDENCE = {
 
 
 def _load_registry() -> dict[str, Any]:
-    return json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    return json.loads(REGISTRY_PATH.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
 
 
 def _save_registry(registry: dict[str, Any]) -> None:

@@ -7,6 +7,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFORMANCE = ROOT / 'docs' / 'review' / 'conformance'
 PERF = ROOT / 'docs' / 'review' / 'performance'
@@ -15,7 +20,7 @@ NEXT_RELEASE = CONFORMANCE / 'releases' / '0.3.7' / 'release-0.3.7'
 
 
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding='utf-8'))
+    return json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 
 def dump_json(path: Path, obj: Any) -> None:
