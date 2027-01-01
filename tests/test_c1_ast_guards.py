@@ -107,11 +107,11 @@ class TestC1AstSecurityGuards(unittest.TestCase):
                         violations.append(f"{rel}:{node.lineno}: {name} missing timeout=")
         self.assertEqual(violations, [], "Subprocess timeout violations:\n" + "\n".join(violations))
 
-    def test_hardened_files_require_json_parse_constant(self):
+    def test_all_active_files_require_json_parse_constant_repo_wide(self):
         violations = []
-        for rel in HARDENED_JSON_FILES:
-            path = REPO_ROOT / rel
-            tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel)
+        for path in _active_non_test_py_files():
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"), filename=rel)
             for node in ast.walk(tree):
                 if not isinstance(node, ast.Call):
                     continue

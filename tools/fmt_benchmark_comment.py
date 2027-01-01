@@ -7,6 +7,11 @@ import json
 import re
 from pathlib import Path
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 MAX_SUMMARY_BYTES = 128_000
 PROFILE_ID = re.compile(r'[A-Za-z0-9_-]{1,80}')
 
@@ -65,7 +70,7 @@ def main() -> None:
     if len(data) > MAX_SUMMARY_BYTES:
         parser.error('benchmark summary exceeds size limit')
     try:
-        print(format_comment(json.loads(data), args.run_url))
+        print(format_comment(json.loads(data, parse_constant=_reject_json_constant), args.run_url))
     except ValueError as error:
         parser.error(str(error))
 

@@ -5,6 +5,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 if str(SRC) not in sys.path:
@@ -164,7 +169,7 @@ def generate() -> None:
     operator_payload = {'contract_version': 1, 'operator_surface': operator_surface}
 
     contracts_path = ROOT / 'docs' / 'review' / 'conformance' / 'flag_contracts.json'
-    contracts_payload = json.loads(contracts_path.read_text(encoding='utf-8'))
+    contracts_payload = json.loads(contracts_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     contract_rows = {row['contract_id']: row for row in contracts_payload['contracts']}
     for contract_id in ('static_path_route', 'static_path_mount', 'static_path_dir_to_file', 'static_path_index_file', 'static_path_expires'):
         row = contract_rows.get(contract_id)

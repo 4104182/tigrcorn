@@ -5,6 +5,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 if str(SRC) not in sys.path:
@@ -92,7 +97,7 @@ def generate() -> None:
     }
 
     claims_path = ROOT / 'docs' / 'review' / 'conformance' / 'claims_registry.json'
-    claims_payload = json.loads(claims_path.read_text(encoding='utf-8'))
+    claims_payload = json.loads(claims_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     _write_json(claims_path, claims_payload)
 
     _write_json(ROOT / 'docs' / 'conformance' / 'fail_state_registry.json', registry_payload)

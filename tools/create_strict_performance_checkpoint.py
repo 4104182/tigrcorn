@@ -5,6 +5,11 @@ import platform
 import sys
 from pathlib import Path
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
 if str(SRC) not in sys.path:
@@ -27,7 +32,7 @@ def load_result_metrics(root: Path, profile_id: str) -> dict:
     path = root / profile_id / 'result.json'
     if not path.exists():
         return {}
-    return dict(json.loads(path.read_text(encoding='utf-8')).get('metrics', {}))
+    return dict(json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant).get('metrics', {}))
 
 
 def classify_lane(profile_id: str, family: str) -> str:
@@ -64,7 +69,7 @@ def current_protocol_stalls(metrics: dict) -> int:
 
 
 def update_matrix_contract() -> None:
-    payload = json.loads(MATRIX_PATH.read_text(encoding='utf-8'))
+    payload = json.loads(MATRIX_PATH.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     pid = platform_id()
     payload['matrix_name'] = 'tigrcorn-strict_performance-strict-performance-matrix'
     metadata = dict(payload.get('metadata', {}))

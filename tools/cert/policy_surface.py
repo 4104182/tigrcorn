@@ -5,6 +5,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 if str(SRC) not in sys.path:
@@ -125,7 +130,7 @@ def generate() -> None:
     parser_rows = {row['flag']: row for row in parser_public_defaults()}
     default_audit = resolve_effective_defaults('default')
     contracts_path = ROOT / 'docs' / 'review' / 'conformance' / 'flag_contracts.json'
-    contracts_payload = json.loads(contracts_path.read_text(encoding='utf-8'))
+    contracts_payload = json.loads(contracts_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     contract_rows = {row['flag_strings'][0]: row for row in contracts_payload['contracts']}
 
     policy_groups: list[dict[str, Any]] = []

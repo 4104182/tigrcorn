@@ -5,6 +5,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 if str(SRC) not in sys.path:
@@ -119,7 +124,7 @@ def _parser_rows() -> dict[str, str | None]:
 
 def generate() -> None:
     release_matrix_path = ROOT / 'docs' / 'review' / 'conformance' / 'external_matrix.release.json'
-    release_matrix = json.loads(release_matrix_path.read_text(encoding='utf-8'))
+    release_matrix = json.loads(release_matrix_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     scenario_by_id = {scenario['id']: scenario for scenario in release_matrix['scenarios']}
     release_root = ROOT / 'docs' / 'review' / 'conformance' / 'releases' / '0.3.9' / 'release-0.3.9'
     independent_root = release_root / 'tigrcorn-independent-certification-release-matrix'
@@ -170,7 +175,7 @@ def generate() -> None:
     }
 
     contracts_path = ROOT / 'docs' / 'review' / 'conformance' / 'flag_contracts.json'
-    contracts_payload = json.loads(contracts_path.read_text(encoding='utf-8'))
+    contracts_payload = json.loads(contracts_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     contract_rows = {row['contract_id']: row for row in contracts_payload['contracts']}
     parser_rows = _parser_rows()
     contract_rows['quic_early_data_policy']['help_text'] = parser_rows.get('--quic-early-data-policy')
