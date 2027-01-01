@@ -51,7 +51,7 @@ def _parse_args() -> argparse.Namespace:
 
 
 def _run(command: list[str]) -> None:
-    subprocess.run(command, cwd=ROOT, check=True)
+    subprocess.run(command, cwd=ROOT, check=True, timeout=1800)
 
 
 def main() -> int:

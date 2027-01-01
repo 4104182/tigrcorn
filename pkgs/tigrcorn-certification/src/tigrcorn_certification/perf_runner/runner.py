@@ -18,6 +18,10 @@ from .metrics import (
     _summarize_measurement,
 )
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
 def _measure_profile(profile: PerfProfile, source_root: Path) -> dict[str, Any]:
     with TemporaryDirectory(prefix='tigrcorn-profile-') as temp:
         output = Path(temp) / 'measurement.json'
@@ -28,10 +32,11 @@ def _measure_profile(profile: PerfProfile, source_root: Path) -> dict[str, Any]:
                 text=True,
                 cwd=source_root,
                 check=True,
+                timeout=300,
             )
-        except subprocess.CalledProcessError as exc:
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             raise PerfRunnerError(f'benchmark worker failed for {profile.profile_id}') from exc
-        return json.loads(output.read_text(encoding='utf-8'))
+        return json.loads(output.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 
 def run_performance_matrix(
