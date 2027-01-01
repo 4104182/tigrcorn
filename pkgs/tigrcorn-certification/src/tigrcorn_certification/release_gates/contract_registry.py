@@ -5,6 +5,11 @@ from .models import *
 from .loaders import *
 from .independent import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def evaluate_contract_registry_release_gate(
     source_root: str | Path,
     *,
@@ -52,7 +57,7 @@ def _load_contract_registry_payload(
             checked_files.append(str(registry_path))
         if not registry_path.exists():
             return {'contracts': [], '_load_failure': f'missing contract registry file: {registry_path}'}
-        return json.loads(registry_path.read_text(encoding='utf-8'))
+        return json.loads(registry_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
     from tigrcorn_contract.registry import export_contract_registry
 
@@ -133,7 +138,7 @@ def _evaluate_contract_registry_ssot_links(
         checked_files.append(str(ssot_path))
     if not ssot_path.exists():
         return [f'missing SSOT registry for contract traceability links: {ssot_path}']
-    ssot_payload = json.loads(ssot_path.read_text(encoding='utf-8'))
+    ssot_payload = json.loads(ssot_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     id_sets = {
         'spec_ids': {str(item.get('id')) for item in ssot_payload.get('specs', []) if isinstance(item, Mapping)},
         'test_ids': {str(item.get('id')) for item in ssot_payload.get('tests', []) if isinstance(item, Mapping)},

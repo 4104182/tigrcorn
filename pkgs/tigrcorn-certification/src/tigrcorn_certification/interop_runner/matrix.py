@@ -5,8 +5,13 @@ from .models import *
 from .helpers import *
 from .environment import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def load_external_matrix(path: str | Path) -> InteropMatrix:
-    payload = json.loads(Path(path).read_text(encoding='utf-8'))
+    payload = json.loads(Path(path).read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     matrix_payload = payload.get('matrix', payload)
     metadata = dict(matrix_payload.get('metadata', {}))
     default_evidence_tier = str(metadata.get('evidence_tier', 'mixed'))

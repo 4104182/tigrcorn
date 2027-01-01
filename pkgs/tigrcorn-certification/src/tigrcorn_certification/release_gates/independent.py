@@ -4,6 +4,11 @@ from .imports import *
 from .models import *
 from .loaders import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def _validate_boundary_references(*, canonical_doc: str, docs_to_check: list[Path]) -> list[str]:
     failures: list[str] = []
     for doc in docs_to_check:
@@ -87,7 +92,7 @@ def _load_preserved_artifacts(bundle_root: Path, *, artifact_status: dict[str, d
     index_path = bundle_root / 'index.json'
     if not index_path.exists():
         return {}
-    payload = json.loads(index_path.read_text(encoding='utf-8'))
+    payload = json.loads(index_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     scenarios: dict[str, dict[str, Any]] = {}
     for entry in payload.get('scenarios', []):
         scenario_id = str(entry.get('id'))
@@ -97,7 +102,7 @@ def _load_preserved_artifacts(bundle_root: Path, *, artifact_status: dict[str, d
         passed = bool(entry.get('passed', False))
         if result_path.exists():
             try:
-                result_payload = json.loads(result_path.read_text(encoding='utf-8'))
+                result_payload = json.loads(result_path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
                 passed = bool(result_payload.get('passed', passed))
             except Exception:
                 pass
@@ -136,9 +141,9 @@ def validate_independent_certification_bundle(
     if failures:
         return IndependentBundleReport(False, failures, checked_files, scenario_status)
 
-    manifest = json.loads((bundle_root / 'manifest.json').read_text(encoding='utf-8'))
-    summary = json.loads((bundle_root / 'summary.json').read_text(encoding='utf-8'))
-    index = json.loads((bundle_root / 'index.json').read_text(encoding='utf-8'))
+    manifest = json.loads((bundle_root / 'manifest.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+    summary = json.loads((bundle_root / 'summary.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+    index = json.loads((bundle_root / 'index.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
     if str(index.get('matrix_name', '')) != str(summary.get('matrix_name', '')):
         failures.append('bundle summary and index disagree on matrix_name')
@@ -184,13 +189,13 @@ def validate_independent_certification_bundle(
         if not status['required_files_present']:
             continue
 
-        result_payload = json.loads((scenario_dir / 'result.json').read_text(encoding='utf-8'))
-        summary_payload = json.loads((scenario_dir / 'summary.json').read_text(encoding='utf-8'))
-        scenario_index_payload = json.loads((scenario_dir / 'index.json').read_text(encoding='utf-8'))
-        command_payload = json.loads((scenario_dir / 'command.json').read_text(encoding='utf-8'))
-        env_payload = json.loads((scenario_dir / 'env.json').read_text(encoding='utf-8'))
-        versions_payload = json.loads((scenario_dir / 'versions.json').read_text(encoding='utf-8'))
-        wire_payload = json.loads((scenario_dir / 'wire_capture.json').read_text(encoding='utf-8'))
+        result_payload = json.loads((scenario_dir / 'result.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+        summary_payload = json.loads((scenario_dir / 'summary.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+        scenario_index_payload = json.loads((scenario_dir / 'index.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+        command_payload = json.loads((scenario_dir / 'command.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+        env_payload = json.loads((scenario_dir / 'env.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+        versions_payload = json.loads((scenario_dir / 'versions.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+        wire_payload = json.loads((scenario_dir / 'wire_capture.json').read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
         status['passed'] = bool(result_payload.get('passed', False))
         if bool(entry.get('passed', False)) != bool(result_payload.get('passed', False)):

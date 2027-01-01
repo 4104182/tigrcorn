@@ -4,6 +4,11 @@ from .imports import *
 from .models import *
 from .loaders import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def _evaluate_flag_contract_target(source_root: Path, config: Mapping[str, Any]) -> PromotionSectionReport:
     contracts_file = source_root / Path(str(config.get('contracts_path', 'docs/review/conformance/flag_contracts.json')))
     covering_file = source_root / Path(str(config.get('covering_array_path', 'docs/review/conformance/flag_covering_array.json')))
@@ -18,8 +23,8 @@ def _evaluate_flag_contract_target(source_root: Path, config: Mapping[str, Any])
         failures.append(f'missing flag covering-array file: {covering_file}')
         return PromotionSectionReport('flag_surface', False, failures, checked_files, details)
 
-    contracts_payload = json.loads(contracts_file.read_text(encoding='utf-8'))
-    covering_payload = json.loads(covering_file.read_text(encoding='utf-8'))
+    contracts_payload = json.loads(contracts_file.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
+    covering_payload = json.loads(covering_file.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     public_flags = _load_public_parser_flags()
     required_fields = [str(item) for item in config.get('required_contract_fields', [])]
 
@@ -120,7 +125,7 @@ def _evaluate_operator_surface_target(source_root: Path, config: Mapping[str, An
     if not index_file.exists():
         failures.append(f'missing operator-surface bundle index: {index_file}')
         return PromotionSectionReport('operator_surface', False, failures, checked_files, details)
-    payload = json.loads(index_file.read_text(encoding='utf-8'))
+    payload = json.loads(index_file.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     implemented = dict(payload.get('implemented', {}))
     required_keys = [str(item) for item in config.get('required_implemented_keys', [])]
     if not bool(payload.get('release_gate_eligible', False)):
@@ -161,7 +166,7 @@ def _evaluate_performance_target(source_root: Path, config: Mapping[str, Any]) -
         return PromotionSectionReport('performance', False, failures, checked_files, details)
 
     matrix = load_performance_matrix(source_root / matrix_path)
-    slos_payload = json.loads((source_root / slos_path).read_text(encoding='utf-8'))
+    slos_payload = json.loads((source_root / slos_path).read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     artifact_failures = validate_performance_artifacts(
         source_root,
         matrix_path=matrix_path,
@@ -363,7 +368,7 @@ def _load_performance_metric_keys(artifact_root: Path, profile_ids: list[str]) -
         result_file = artifact_root / profile_id / 'result.json'
         if not result_file.exists():
             continue
-        payload = json.loads(result_file.read_text(encoding='utf-8'))
+        payload = json.loads(result_file.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
         metrics = payload.get('metrics', {})
         if isinstance(metrics, Mapping):
             metric_keys.update(str(key) for key in metrics)

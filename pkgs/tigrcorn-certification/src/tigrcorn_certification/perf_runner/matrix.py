@@ -4,8 +4,13 @@ from .imports import *
 from .models import *
 from .stats import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def load_performance_matrix(path: str | Path) -> PerfMatrix:
-    payload = json.loads(Path(path).read_text(encoding='utf-8'))
+    payload = json.loads(Path(path).read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
     matrix_platforms = [str(item) for item in payload.get('metadata', {}).get('certification_platforms', [])]
     profiles = [
         PerfProfile(

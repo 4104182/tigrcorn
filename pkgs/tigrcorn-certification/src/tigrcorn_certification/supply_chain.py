@@ -9,6 +9,11 @@ from typing import Any, Mapping
 from .artifacts import canonical_json
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 class SupplyChainEvidenceError(ValueError):
     """Raised when supply-chain evidence is not release eligible."""
 
@@ -243,7 +248,7 @@ def validate_release_bundle(
             continue
         try:
             text = path.read_text(encoding="utf-8")
-            payloads[key] = json.loads(text)
+            payloads[key] = json.loads(text, parse_constant=_reject_json_constant)
             canonical = json.dumps(payloads[key], ensure_ascii=True, separators=(",", ":"), sort_keys=True)
             if text != canonical:
                 failures.append(f"{filename} is not canonical JSON")
@@ -306,7 +311,7 @@ def _provenance_summary(provenance: Mapping[str, Any] | None) -> dict[str, Any]:
 
 
 def _stable_mapping(value: Mapping[str, Any]) -> dict[str, Any]:
-    return json.loads(canonical_json(value))
+    return json.loads(canonical_json(value), parse_constant=_reject_json_constant)
 
 
 def _package_records_from_payload(value: Any, *, failures: list[str]) -> tuple[PackageRecord, ...]:

@@ -3,6 +3,11 @@ from __future__ import annotations
 from .imports import *
 from .helpers import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def generate_observer_qlog(
     *,
     packet_trace_path: str | Path,
@@ -20,7 +25,7 @@ def generate_observer_qlog(
             line = line.strip()
             if not line:
                 continue
-            records.append(json.loads(line))
+            records.append(json.loads(line, parse_constant=_reject_json_constant))
     if not records:
         _write_json(
             Path(qlog_path),

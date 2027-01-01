@@ -8,6 +8,11 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 REQUIRED_ARTIFACTS: tuple[str, ...] = (
     "protocol.json",
     "runtime.json",
@@ -95,7 +100,7 @@ def build_artifact(name: str, payload: Mapping[str, Any]) -> CertificationArtifa
     canonical = canonical_json(payload)
     return CertificationArtifact(
         name=name,
-        payload=json.loads(canonical),
+        payload=json.loads(canonical, parse_constant=_reject_json_constant),
         digest=_sha256(canonical),
         canonical_json=canonical,
     )
@@ -173,7 +178,7 @@ def verify_output_tree(
         try:
             manifest_text = manifest_path.read_text(encoding="utf-8")
             files[OUTPUT_DIRECTORY_CONTRACT["manifest_name"]] = manifest_text
-            manifest = json.loads(manifest_text)
+            manifest = json.loads(manifest_text, parse_constant=_reject_json_constant)
             if manifest_text != canonical_json(manifest):
                 failures.append("manifest.json is not canonical JSON")
         except Exception as exc:
@@ -196,13 +201,13 @@ def verify_output_tree(
             continue
         try:
             artifact_text = artifact_path.read_text(encoding="utf-8")
-            payload = json.loads(artifact_text)
+            payload = json.loads(artifact_text, parse_constant=_reject_json_constant)
             if artifact_text != canonical_json(payload):
                 failures.append(f"{name} is not canonical JSON")
             files[name] = artifact_text
             artifacts[name] = CertificationArtifact(
                 name=name,
-                payload=json.loads(canonical_json(payload)),
+                payload=json.loads(canonical_json(payload), parse_constant=_reject_json_constant),
                 digest=_sha256(artifact_text),
                 canonical_json=artifact_text,
             )
