@@ -36,8 +36,25 @@ class PipeListener(BaseListener):
                 raise ServerError(f'{self.path!r} exists and is not a FIFO')
         else:
             os.mkfifo(path)
-        self._reader_fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
-        self._writer_fd = os.open(path, os.O_WRONLY | os.O_NONBLOCK)
+        reader_fd = os.open(
+            path,
+            os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0),
+        )
+        try:
+            if not stat.S_ISFIFO(os.fstat(reader_fd).st_mode):
+                raise ServerError(f'{self.path!r} exists and is not a FIFO')
+            writer_fd = os.open(
+                path,
+                os.O_WRONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0),
+            )
+        except BaseException:
+            try:
+                os.close(reader_fd)
+            except OSError:
+                pass
+            raise
+        self._reader_fd = reader_fd
+        self._writer_fd = writer_fd
         self._connection = PipeConnection(path=self.path, read_fd=self._reader_fd, write_fd=self._writer_fd)
         self._loop.add_reader(self._reader_fd, self._on_readable)
 

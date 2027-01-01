@@ -13,7 +13,7 @@ async def iter_file_segment_bytes(segment: FileBodySegment, *, chunk_size: int =
     if remaining is not None and remaining <= 0:
         return
     if hasattr(os, "pread"):
-        fd = os.open(path, os.O_RDONLY)
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
         try:
             while remaining is None or remaining > 0:
                 size = chunk_size if remaining is None else min(chunk_size, remaining)
