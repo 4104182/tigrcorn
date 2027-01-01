@@ -10,6 +10,11 @@ from .merge import merge_config_dicts
 
 from .model.admission import ADMISSION_FIELDS
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 _FLAT_ENV_MAP = {
     "APP": ("app", "target"),
     "APP_INTERFACE": ("app", "interface"),
@@ -141,7 +146,7 @@ def _decode_scalar(value: str) -> Any:
         pass
     if value and value[0] in "[{":
         try:
-            return json.loads(value)
+            return json.loads(value, parse_constant=_reject_json_constant)
         except Exception:
             pass
     if "," in value:

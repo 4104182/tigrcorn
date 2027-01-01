@@ -4,6 +4,11 @@ from .imports import *
 from .models import *
 from .utils import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def _ticket_protection_key(private_key_pem: bytes | None, certificate_pem: bytes | None) -> bytes:
     material = private_key_pem or certificate_pem or b'tigrcorn-quic-tls13-ticket-key'
     return hashlib.sha256(b'tigrcorn-ticket-v1' + material).digest()
@@ -46,7 +51,7 @@ def _open_ticket(ticket_key: bytes, ticket: bytes) -> dict[str, object]:
     expected = hmac.new(ticket_key, serialized, hashlib.sha256).digest()
     if not hmac.compare_digest(mac, expected):
         _raise_tls(AlertDescription.ILLEGAL_PARAMETER, 'session ticket integrity verification failed')
-    return _normalize_ticket_payload(json.loads(serialized.decode('utf-8')))
+    return _normalize_ticket_payload(json.loads(serialized.decode('utf-8'), parse_constant=_reject_json_constant))
 
 
 

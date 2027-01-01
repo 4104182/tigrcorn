@@ -5,6 +5,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 @dataclass(slots=True)
 class InteropVector:
     name: str
@@ -23,12 +28,12 @@ class InteropResult:
 
 
 def load_vectors(path: str | Path) -> list[InteropVector]:
-    payload = json.loads(Path(path).read_text())
+    payload = json.loads(Path(path).read_text(), parse_constant=_reject_json_constant)
     return [InteropVector(**entry) for entry in payload['vectors']]
 
 
 def load_results(path: str | Path) -> list[InteropResult]:
-    payload = json.loads(Path(path).read_text())
+    payload = json.loads(Path(path).read_text(), parse_constant=_reject_json_constant)
     return [InteropResult(**entry) for entry in payload['results']]
 
 

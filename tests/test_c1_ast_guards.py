@@ -24,6 +24,19 @@ HARDENED_JSON_FILES = (
     "pkgs/tigrcorn-certification/src/tigrcorn_certification/release_gates/promotion.py",
     "pkgs/tigrcorn-certification/src/tigrcorn_certification/release_gates/promotion_sections.py",
     "pkgs/tigrcorn-certification/src/tigrcorn_certification/supply_chain.py",
+    "benchmarks/drivers_vegeta.py",
+    "examples/http2_asgi3_demo/client_server.py",
+    "examples/websocket_uix_demo/app.py",
+    "pkgs/tigrcorn-compat/src/tigrcorn_compat/interop.py",
+    "pkgs/tigrcorn-config/src/tigrcorn_config/cli_common.py",
+    "pkgs/tigrcorn-config/src/tigrcorn_config/env.py",
+    "pkgs/tigrcorn-config/src/tigrcorn_config/files.py",
+    "pkgs/tigrcorn-security/src/tigrcorn_security/tls13/handshake/models.py",
+    "pkgs/tigrcorn-security/src/tigrcorn_security/tls13/handshake/tickets.py",
+    "pkgs/tigrcorn-transports/src/tigrcorn_transports/quic/security/helpers.py",
+    "pkgs/tigrcorn-transports/src/tigrcorn_transports/quic/security/runtime.py",
+    "pkgs/tigrcorn-transports/src/tigrcorn_transports/registry.py",
+    "src/tigrcorn/capabilities/schema/__init__.py",
 )
 
 

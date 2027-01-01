@@ -9,6 +9,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 def _now_ms() -> int:
     return int(time.time() * 1000)
 
@@ -198,8 +203,8 @@ async def _websocket(scope: dict[str, Any], receive: Any, send: Any) -> None:
 
 async def _handle_text(peer: Peer, text: str) -> None:
     try:
-        message = json.loads(text)
-    except json.JSONDecodeError:
+        message = json.loads(text, parse_constant=_reject_json_constant)
+    except (json.JSONDecodeError, ValueError):
         await hub.emit(peer, "echo", {"mode": "text", "text": text})
         return
 

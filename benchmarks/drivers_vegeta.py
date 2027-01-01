@@ -14,12 +14,17 @@ from benchmarks.open_loop_common import (
 )
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
+
 def _ns_to_ms(value: int | float) -> float:
     return float(value) / 1_000_000.0
 
 
 def parse_vegeta_report_json(output: str) -> dict[str, Any]:
-    payload = json.loads(output)
+    payload = json.loads(output, parse_constant=_reject_json_constant)
     latencies = dict(payload.get("latencies", {}))
     p50 = _ns_to_ms(latencies.get("50th", 0))
     p95 = _ns_to_ms(latencies.get("95th", latencies.get("50th", 0)))

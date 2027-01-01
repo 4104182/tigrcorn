@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from .imports import *
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def _ticket_b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).decode('ascii').rstrip('=')
 
@@ -80,7 +85,7 @@ class QuicSessionTicket:
 
     @classmethod
     def deserialize(cls, data: bytes) -> 'QuicSessionTicket':
-        payload = json.loads(data.decode('utf-8'))
+        payload = json.loads(data.decode('utf-8'), parse_constant=_reject_json_constant)
         payload = _normalize_serialized_ticket_payload(payload)
         return cls(
             ticket=_ticket_unb64(str(payload['ticket'])),
