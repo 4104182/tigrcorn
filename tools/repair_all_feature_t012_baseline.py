@@ -61,8 +61,30 @@ def _load_registry() -> dict[str, Any]:
     return json.loads(REGISTRY_PATH.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def _save_registry(registry: dict[str, Any]) -> None:
-    REGISTRY_PATH.write_text(
+    _write_text_nofollow(
+        REGISTRY_PATH,
         json.dumps(registry, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False),
         encoding="utf-8",
     )

@@ -208,6 +208,27 @@ def describe_wrapper_registry() -> dict[str, Any]:
     }
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def write_wrapper_registry_json(path: str | Path) -> None:
     target = Path(path)
-    target.write_text(json.dumps(describe_wrapper_registry(), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    _write_text_nofollow(target, json.dumps(describe_wrapper_registry(), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
