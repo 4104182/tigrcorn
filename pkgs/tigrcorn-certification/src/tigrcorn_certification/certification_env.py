@@ -1,4 +1,5 @@
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 import importlib.metadata
 import importlib.util
 import json
@@ -253,13 +254,13 @@ def write_certification_environment_bundle(
         environment_file=environment_file,
     )
     summary = _bundle_summary(index)
-    (bundle_path / 'environment.json').write_text(json.dumps(snapshot, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-    (bundle_path / 'manifest.json').write_text(json.dumps(manifest, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-    (bundle_path / 'index.json').write_text(json.dumps(index, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-    (bundle_path / 'summary.json').write_text(json.dumps(summary, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-    (bundle_path / 'README.md').write_text(_bundle_readme(snapshot, workflow_path=workflow_path, wrapper_path=wrapper_path), encoding='utf-8')
+    write_text_nofollow(bundle_path / 'environment.json', json.dumps(snapshot, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    write_text_nofollow(bundle_path / 'manifest.json', json.dumps(manifest, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    write_text_nofollow(bundle_path / 'index.json', json.dumps(index, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    write_text_nofollow(bundle_path / 'summary.json', json.dumps(summary, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    write_text_nofollow(bundle_path / 'README.md', _bundle_readme(snapshot, workflow_path=workflow_path, wrapper_path=wrapper_path), encoding='utf-8')
     bootstrap = bundle_path / 'bootstrap.sh'
-    bootstrap.write_text(_bootstrap_script(snapshot), encoding='utf-8')
+    write_text_nofollow(bootstrap, _bootstrap_script(snapshot), encoding='utf-8')
     bootstrap.chmod(0o755)
     if require_ready and not snapshot['validation']['environment_ready_for_release_workflow']:
         missing = ', '.join(snapshot['validation']['missing_imports']) or 'python version mismatch'
@@ -362,12 +363,9 @@ def write_status_documents(
         wrapper_path=wrapper_path,
     )
     markdown = build_status_markdown(payload)
-    (repo_root / status_doc).write_text(markdown, encoding='utf-8')
-    (repo_root / status_json).write_text(json.dumps(payload, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-    (repo_root / delivery_notes).write_text(
-        '# Delivery notes — certification environment freeze\n\n'
+    write_text_nofollow(repo_root / status_doc, markdown, encoding='utf-8')
+    write_text_nofollow(repo_root / status_json, json.dumps(payload, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    write_text_nofollow(repo_root / delivery_notes, '# Delivery notes — certification environment freeze\n\n'
         'This checkpoint freezes the strict-promotion installation contract, adds a certification-environment bundle, and wires the requirement into a release-workflow guard and a local checkpoint wrapper.\n\n'
-        'It does **not** claim that the package is already strict-target green; it only closes the environment-provisioning ambiguity that previously allowed the remaining HTTP/3 third-party scenarios to run without the required extras installed.\n',
-        encoding='utf-8',
-    )
+        'It does **not** claim that the package is already strict-target green; it only closes the environment-provisioning ambiguity that previously allowed the remaining HTTP/3 third-party scenarios to run without the required extras installed.\n', encoding='utf-8')
     return payload

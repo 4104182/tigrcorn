@@ -1,4 +1,5 @@
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 
 from .imports import *
 from .models import *
@@ -109,7 +110,7 @@ def _write_profile_artifacts(
         'correctness.json': dict(correctness),
     }
     for filename, payload in files.items():
-        (profile_dir / filename).write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+        write_text_nofollow(profile_dir / filename, json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
     _write_samples_csv(profile_dir / 'raw_samples.csv', measurement.get('samples_ms', []))
 
 
@@ -117,7 +118,7 @@ def _write_samples_csv(path: Path, samples: list[Any]) -> None:
     lines = ['index,latency_ms']
     for index, value in enumerate(samples, start=1):
         lines.append(f'{index},{float(value):.9f}')
-    path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    write_text_nofollow(path, '\n'.join(lines) + '\n', encoding='utf-8')
 
 
 def _write_run_summary(
@@ -155,5 +156,5 @@ def _write_run_summary(
     }
     if shuffle_metadata is not None:
         payload['shuffle'] = dict(shuffle_metadata)
-    (artifact_root / 'summary.json').write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
-    (artifact_root / 'index.json').write_text(json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    write_text_nofollow(artifact_root / 'summary.json', json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    write_text_nofollow(artifact_root / 'index.json', json.dumps(_jsonable(payload), indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')

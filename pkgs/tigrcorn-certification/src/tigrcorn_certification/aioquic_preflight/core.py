@@ -1,4 +1,5 @@
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 
 from .imports import *
 from .helpers import *
@@ -80,7 +81,7 @@ def run_aioquic_adapter_preflight(
         'gate_status_after_preflight': gate_status,
         'scenario_records': scenario_records,
     })
-    (target_bundle_root / 'README.md').write_text(_bundle_readme(index, scenario_records), encoding='utf-8')
+    write_text_nofollow(target_bundle_root / 'README.md', _bundle_readme(index, scenario_records), encoding='utf-8')
 
     snapshot = {
         'checkpoint': 'aioquic_adapter_preflight',

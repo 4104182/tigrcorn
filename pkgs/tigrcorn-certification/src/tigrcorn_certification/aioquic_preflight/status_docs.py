@@ -1,4 +1,5 @@
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 
 from .imports import *
 from .helpers import _dump_json
@@ -99,11 +100,5 @@ def write_status_documents(
 ) -> None:
     repo_root = Path(root)
     _dump_json(repo_root / status_json, snapshot)
-    (repo_root / status_doc).write_text(
-        _status_markdown(snapshot, release_root=release_root, bundle_root=bundle_root),
-        encoding='utf-8',
-    )
-    (repo_root / delivery_notes).write_text(
-        _delivery_notes(snapshot, release_root=release_root, bundle_root=bundle_root),
-        encoding='utf-8',
-    )
+    write_text_nofollow(repo_root / status_doc, _status_markdown(snapshot, release_root=release_root, bundle_root=bundle_root), encoding='utf-8')
+    write_text_nofollow(repo_root / delivery_notes, _delivery_notes(snapshot, release_root=release_root, bundle_root=bundle_root), encoding='utf-8')

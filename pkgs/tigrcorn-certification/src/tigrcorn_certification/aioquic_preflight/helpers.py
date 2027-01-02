@@ -1,4 +1,5 @@
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 
 from .imports import *
 
@@ -21,7 +22,7 @@ def _load_json(path: Path) -> dict[str, Any]:
 
 def _dump_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    write_text_nofollow(path, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _module_version(name: str) -> str | None:

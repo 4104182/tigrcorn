@@ -1,4 +1,5 @@
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 
 import hashlib
 import hmac
@@ -134,7 +135,7 @@ def write_bundle(bundle: CertificationBundle, output_directory: str | Path) -> l
     written: list[Path] = []
     for name in sorted(bundle.files):
         path = root / name
-        path.write_text(bundle.files[name], encoding="utf-8", newline="\n")
+        write_text_nofollow(path, bundle.files[name], encoding="utf-8", newline="\n")
         written.append(path)
     return written
 

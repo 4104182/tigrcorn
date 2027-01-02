@@ -1,4 +1,5 @@
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 
 import hashlib
 import json
@@ -225,7 +226,7 @@ def write_supply_chain_release_bundle(
     for name, payload in sorted(payloads.items()):
         path = root / name
         rendered = json.dumps(payload, ensure_ascii=True, separators=(",", ":"), sort_keys=True, allow_nan=False)
-        path.write_text(rendered, encoding="utf-8", newline="\n")
+        write_text_nofollow(path, rendered, encoding="utf-8", newline="\n")
         written[name] = path
     return written
 

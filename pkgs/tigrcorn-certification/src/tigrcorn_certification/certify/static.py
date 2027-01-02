@@ -1,4 +1,5 @@
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 
 import argparse
 import json
@@ -68,8 +69,8 @@ def certify_static(
     output_path.mkdir(parents=True, exist_ok=True)
     static_path = output_path / "static.json"
     manifest_path = output_path / "manifest.json"
-    static_path.write_text(canonical_json(static_artifact), encoding="utf-8", newline="\n")
-    manifest_path.write_text(canonical_json(manifest), encoding="utf-8", newline="\n")
+    write_text_nofollow(static_path, canonical_json(static_artifact), encoding="utf-8", newline="\n")
+    write_text_nofollow(manifest_path, canonical_json(manifest), encoding="utf-8", newline="\n")
     return {
         "artifact_paths": [str(static_path), str(manifest_path)],
         "mount": str(mount_path),
