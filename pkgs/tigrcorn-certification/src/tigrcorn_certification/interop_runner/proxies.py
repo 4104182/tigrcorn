@@ -5,12 +5,23 @@ from .helpers import *
 from .ports import _normalize_sockaddr
 from .impairment import UDPImpairmentPolicy
 
+def _open_nofollow_write(path: Path, *, encoding: str = 'utf-8', errors: str | None = None):
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, 'O_NOFOLLOW', 0)
+    flags |= getattr(os, 'O_CLOEXEC', 0)
+    fd = os.open(path, flags, 0o644)
+    try:
+        return os.fdopen(fd, 'w', encoding=encoding, errors=errors)
+    except BaseException:
+        os.close(fd)
+        raise
+
 class _PacketTraceWriter:
     def __init__(self, path: Path) -> None:
         self.path = path
         self._lock = threading.Lock()
         self._closed = False
-        self._handle = path.open('w', encoding='utf-8')
+        self._handle = _open_nofollow_write(path, encoding='utf-8')
 
     def write(self, *, direction: str, transport: str, local: tuple[str, int], remote: tuple[str, int], payload: bytes) -> None:
         record = {

@@ -6,6 +6,17 @@ from .process import *
 from .helpers import *
 from .ports import _wait_for_server_ready
 
+def _open_nofollow_write(path: Path, *, encoding: str = 'utf-8', errors: str | None = None):
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, 'O_NOFOLLOW', 0)
+    flags |= getattr(os, 'O_CLOEXEC', 0)
+    fd = os.open(path, flags, 0o644)
+    try:
+        return os.fdopen(fd, 'w', encoding=encoding, errors=errors)
+    except BaseException:
+        os.close(fd)
+        raise
+
 class BasePeerAdapter:
     def inspect_version(self, spec: InteropProcessSpec, *, env: Mapping[str, str], cwd: Path | None) -> dict[str, Any]:
         raise NotImplementedError
@@ -72,7 +83,7 @@ class SubprocessPeerAdapter(BasePeerAdapter):
         stdout_path: Path,
         stderr_path: Path,
     ) -> InteropProcessResult:
-        with stdout_path.open('w', encoding='utf-8', errors='replace') as stdout_handle, stderr_path.open('w', encoding='utf-8', errors='replace') as stderr_handle:
+        with _open_nofollow_write(stdout_path, encoding='utf-8', errors='replace') as stdout_handle, _open_nofollow_write(stderr_path, encoding='utf-8', errors='replace') as stderr_handle:
             try:
                 completed = subprocess.run(
                     spec.command,
@@ -129,8 +140,8 @@ class SubprocessPeerAdapter(BasePeerAdapter):
         stderr_path: Path,
     ) -> tuple[_ManagedProcess, InteropProcessResult]:
         with (
-            stdout_path.open('w', encoding='utf-8', errors='replace') as stdout_handle,
-            stderr_path.open('w', encoding='utf-8', errors='replace') as stderr_handle,
+            _open_nofollow_write(stdout_path, encoding='utf-8', errors='replace') as stdout_handle,
+            _open_nofollow_write(stderr_path, encoding='utf-8', errors='replace') as stderr_handle,
         ):
             process = subprocess.Popen(
                 spec.command,
