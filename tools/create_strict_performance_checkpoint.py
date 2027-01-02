@@ -6,6 +6,27 @@ import sys
 from pathlib import Path
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def _reject_json_constant(value: str) -> None:
     raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 
@@ -132,7 +153,7 @@ def update_matrix_contract() -> None:
         budget['absolute_rss_slack_kib'] = float(budget.get('absolute_rss_slack_kib', 2048.0))
         profile['relative_regression_budget'] = budget
 
-    MATRIX_PATH.write_text(json.dumps(payload, indent=2, sort_keys=False, allow_nan=False) + '\n', encoding='utf-8')
+    _write_text_nofollow(MATRIX_PATH, json.dumps(payload, indent=2, sort_keys=False, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def main() -> None:

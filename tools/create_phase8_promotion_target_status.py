@@ -17,8 +17,29 @@ STATUS_JSON = CONFORMANCE / 'phase8_strict_promotion_target_status.current.json'
 STATUS_MD = CONFORMANCE / 'PHASE8_STRICT_PROMOTION_TARGET_STATUS.md'
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def dump_json(path: Path, payload: Any) -> None:
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    _write_text_nofollow(path, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def normalize_paths(value: Any) -> Any:
@@ -95,7 +116,7 @@ def main() -> None:
         'checked_files': list(report.checked_files),
     }
     dump_json(STATUS_JSON, normalize_paths(status))
-    STATUS_MD.write_text(build_markdown(status), encoding='utf-8')
+    _write_text_nofollow(STATUS_MD, build_markdown(status), encoding='utf-8')
 
 
 if __name__ == '__main__':

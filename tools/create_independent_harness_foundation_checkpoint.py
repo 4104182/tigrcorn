@@ -10,6 +10,27 @@ from pathlib import Path
 from typing import Any
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def _reject_json_constant(value: str) -> None:
     raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 
@@ -43,7 +64,7 @@ def _load_json(path: Path) -> Any:
 
 
 def _write_json(path: Path, payload: Any) -> None:
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    _write_text_nofollow(path, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _rewrite_payload(value: Any, *, source_root: str, destination_root: str) -> Any:
@@ -138,7 +159,7 @@ def main() -> int:
     )
     _write_json(BUNDLE_ROOT / 'index.json', index_payload)
 
-    (BUNDLE_ROOT / 'README.md').write_text(
+    _write_text_nofollow(BUNDLE_ROOT / 'README.md', 
         '# Independent harness independent harness foundation bundle\n\n'
         'This bundle is the Independent harness proof bundle for the shared independent-certification harness.\n\n'
         'It intentionally contains one rerun already-green scenario:\n\n'
@@ -176,7 +197,7 @@ def main() -> int:
     )
     _write_json(RELEASE_ROOT / 'manifest.json', release_manifest)
 
-    (RELEASE_ROOT / 'README.md').write_text(
+    _write_text_nofollow(RELEASE_ROOT / 'README.md', 
         '# Release 0.3.9 working promotion root\n\n'
         'This directory remains the next promotable release root reserved by Promotion contract.\n\n'
         'Independent harness adds the shared independent-certification harness foundation proof bundle at:\n\n'
