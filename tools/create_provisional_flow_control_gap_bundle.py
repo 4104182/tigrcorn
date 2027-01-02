@@ -9,6 +9,27 @@ from pathlib import Path
 from typing import Any
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def _reject_json_constant(value: str) -> None:
     raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 
@@ -85,7 +106,7 @@ def _load_json(path: Path) -> Any:
 
 
 def _write_json(path: Path, payload: Any) -> None:
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    _write_text_nofollow(path, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def _copytree_replace(source: Path, destination: Path) -> None:
@@ -263,7 +284,7 @@ def main() -> int:
     _write_json(PROVISIONAL_ROOT / 'manifest.json', manifest)
     _write_json(PROVISIONAL_ROOT / 'index.json', index)
     _write_json(PROVISIONAL_ROOT / 'scenario_mapping.json', {"mappings": mapping_payload})
-    (PROVISIONAL_ROOT / 'README.md').write_text(
+    _write_text_nofollow(PROVISIONAL_ROOT / 'README.md', 
         "# Provisional flow-control gap bundle\n\n"
         "This bundle is generated from same-stack HTTP/3 replay artifacts plus local vector links.\n"
         "It is intentionally non-certifying and exists for offline review and planning only.\n",

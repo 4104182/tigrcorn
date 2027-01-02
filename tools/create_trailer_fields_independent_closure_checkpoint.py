@@ -11,6 +11,27 @@ from pathlib import Path
 from typing import Any
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def _reject_json_constant(value: str) -> None:
     raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 
@@ -61,7 +82,7 @@ def _load_json(path: Path) -> Any:
 
 
 def _write_json(path: Path, payload: Any) -> None:
-    path.write_text(json.dumps(payload, indent=2, sort_keys=False, default=_json_default, allow_nan=False) + '\n', encoding='utf-8')
+    _write_text_nofollow(path, json.dumps(payload, indent=2, sort_keys=False, default=_json_default, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _replace_paths(value: Any, old: str, new: str) -> Any:
@@ -278,7 +299,7 @@ def _update_release_root_manifest() -> None:
         text = '# Release 0.3.9 working promotion root\n\n'
     if 'Trailer fields independent closure adds trailer-field independent-artifact overlays' not in text:
         text += '\nTrailer fields independent closure adds trailer-field independent-artifact overlays for HTTP/1.1 and HTTP/2, plus a preserved HTTP/3 failing artifact in this environment.\n'
-    readme.write_text(text, encoding='utf-8')
+    _write_text_nofollow(readme, text, encoding='utf-8')
 
 
 def main() -> int:

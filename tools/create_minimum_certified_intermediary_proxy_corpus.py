@@ -8,6 +8,27 @@ from hashlib import sha256
 from pathlib import Path
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def _reject_json_constant(value: str) -> None:
     raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 
@@ -109,7 +130,7 @@ def _load_json(path: Path):
     return json.loads(path.read_text(encoding='utf-8'), parse_constant=_reject_json_constant)
 
 def _write_json(path: Path, payload):
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    _write_text_nofollow(path, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 def _rel(path: Path) -> str:
     return str(path.relative_to(ROOT))
@@ -208,7 +229,7 @@ def main() -> int:
         'supplemental_case_ids': [cid for cid, _, _ in SUPPLEMENTAL_VECTORS],
         'scope_note': 'Minimum certified intermediary/proxy corpus for carrier-preserving forwarding semantics. This is not yet a full multi-hop intermediary certification program.',
     })
-    (CORPUS_ROOT / 'README.md').write_text(
+    _write_text_nofollow(CORPUS_ROOT / 'README.md', 
         '# Minimum certified intermediary / proxy corpus\n\n'
         'This corpus promotes one preserved third-party forwarding artifact per applicable carrier into a minimum certified intermediary/proxy-adjacent evidence root.\n\n'
         'Included minimum certified cases:\n\n'

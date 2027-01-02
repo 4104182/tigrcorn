@@ -8,6 +8,27 @@ from pathlib import Path
 from typing import Any
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def _reject_json_constant(value: str) -> None:
     raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 
@@ -24,7 +45,7 @@ def load_json(path: Path) -> Any:
 
 
 def dump_json(path: Path, obj: Any) -> None:
-    path.write_text(json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    _write_text_nofollow(path, json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def _rewrite_release_paths(value: Any, *, key: str | None = None) -> Any:
@@ -117,7 +138,7 @@ def build_flag_bundle(flags_json: dict[str, Any], target_dir: Path) -> dict[str,
     }
     dump_json(target_dir / 'index.json', index)
     dump_json(target_dir / 'manifest.json', manifest)
-    (target_dir / 'README.md').write_text(
+    _write_text_nofollow(target_dir / 'README.md', 
         '# Flag surface certification bundle\n\n'
         'This bundle freezes the public flag metadata, tests, and deployment-profile mapping for the release candidate.\n',
         encoding='utf-8',
@@ -148,7 +169,7 @@ def build_operator_bundle(phase4_json: dict[str, Any], target_dir: Path) -> dict
     }
     dump_json(target_dir / 'index.json', index)
     dump_json(target_dir / 'manifest.json', manifest)
-    (target_dir / 'README.md').write_text(
+    _write_text_nofollow(target_dir / 'README.md', 
         '# Operator surface certification bundle\n\n'
         'This bundle freezes the process, reload, proxy, observability, and runtime-control implementation plane for the release candidate.\n',
         encoding='utf-8',
@@ -184,7 +205,7 @@ def build_performance_bundle(perf_matrix: dict[str, Any], phase6_json: dict[str,
     }
     dump_json(target_dir / 'index.json', index)
     dump_json(target_dir / 'manifest.json', manifest)
-    (target_dir / 'README.md').write_text(
+    _write_text_nofollow(target_dir / 'README.md', 
         '# Performance certification bundle\n\n'
         'This bundle freezes the preserved current-release performance artifacts for the release candidate.\n',
         encoding='utf-8',
@@ -232,7 +253,7 @@ def main() -> None:
         'note': 'The next release root is frozen as a candidate only. Canonical promotion is blocked because the strict all-surfaces-independent profile is not green.'
     }
     dump_json(NEXT_RELEASE / 'manifest.json', root_manifest)
-    (NEXT_RELEASE / 'README.md').write_text(
+    _write_text_nofollow(NEXT_RELEASE / 'README.md', 
         '# Release 0.3.7 candidate root\n\n'
         'This root freezes the candidate bundles for the next release. It is **not** canonical yet.\n\n'
         'Canonical promotion is blocked because the strict all-surfaces-independent profile still has missing independent scenarios.\n',

@@ -21,10 +21,31 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'docs' / 'review' / 'conformance' / 'phase3_transport_core'
 
 
+def _write_text_nofollow(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    import os
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(path, flags, 0o644)
+    f = None
+    try:
+        f = os.fdopen(fd, "w", encoding=encoding)
+        fd = -1
+        f.write(text)
+    except BaseException:
+        if f is not None:
+            f.close()
+        elif fd >= 0:
+            os.close(fd)
+        raise
+    else:
+        f.close()
+
+
 def _write_json(name: str, payload: object) -> None:
     path = OUT / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=False, allow_nan=False) + '\n', encoding='utf-8')
+    _write_text_nofollow(path, json.dumps(payload, indent=2, sort_keys=False, allow_nan=False) + '\n', encoding='utf-8')
 
 
 
@@ -75,7 +96,7 @@ def main() -> None:
     }
     _write_json('interop_evidence_manifest.json', evidence_manifest)
 
-    (OUT / 'README.md').write_text(
+    _write_text_nofollow(OUT / 'README.md', 
         '# Phase 3 transport-core strictness snapshot\n\n'
         'This directory is machine-generated from runtime-exported strictness tables and preserved release artifacts.\n',
         encoding='utf-8',
