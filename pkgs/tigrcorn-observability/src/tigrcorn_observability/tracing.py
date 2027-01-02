@@ -126,7 +126,7 @@ class OtelExporter:
         body = json.dumps(payload, sort_keys=True, allow_nan=False).encode('utf-8')
         request = urllib.request.Request(self.endpoint, data=body, method='POST', headers={'content-type': 'application/json'})
         with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310
-            response.read()
+            response.read(65536)
 
     async def start(self, metrics: Metrics) -> None:
         if self._task is not None:

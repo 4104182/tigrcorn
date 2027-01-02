@@ -126,6 +126,17 @@ export async function runTigrcornWTPeerProbe(opts: WTPeerProbeOptions): Promise<
   return report;
 }
 
+function parseProbeJson(chunk: Uint8Array | undefined): Record<string, unknown> | null {
+  if (!chunk) return null;
+  try {
+    const parsed: unknown = JSON.parse(dec.decode(chunk));
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
+    return parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
 async function probeBidi(wt: WebTransport, runId: string, peerId: string, timeoutMs: number): Promise<void> {
   const stream = await timeout(wt.createBidirectionalStream(), timeoutMs, "createBidirectionalStream");
   const id = crypto.randomUUID();
@@ -139,7 +150,7 @@ async function probeBidi(wt: WebTransport, runId: string, peerId: string, timeou
     await writer.close();
 
     const read = await timeout(reader.read(), timeoutMs, "bidi read");
-    const body = read.value ? JSON.parse(dec.decode(read.value)) : null;
+    const body = parseProbeJson(read.value);
 
     if (body?.id !== id || body?.type !== "probe.bidi.echo.ok") {
       throw new Error("invalid bidi echo response");
@@ -175,7 +186,7 @@ async function probeUnidi(wt: WebTransport, runId: string, peerId: string, timeo
         timeoutMs,
         "unidi ack read",
       ) as ReadableStreamReadResult<Uint8Array>;
-      const body = ack.value ? JSON.parse(dec.decode(ack.value)) : null;
+      const body = parseProbeJson(ack.value);
 
       if (body?.id !== id || body?.type !== "probe.unidi.ack") {
         throw new Error("invalid unidi ack");
@@ -199,7 +210,7 @@ async function probeDatagram(wt: WebTransport, runId: string, peerId: string, ti
     await writer.write(enc.encode(JSON.stringify(payload)));
 
     const read = await timeout(reader.read(), timeoutMs, "datagram read");
-    const body = read.value ? JSON.parse(dec.decode(read.value)) : null;
+    const body = parseProbeJson(read.value);
 
     if (body?.id !== id || body?.type !== "probe.datagram.echo.ok") {
       throw new Error("invalid datagram echo response");
@@ -218,5 +229,6 @@ async function postReportMaybe(url: string | undefined, report: WTPeerProbeRepor
     headers: { "content-type": "application/json" },
     body: JSON.stringify(report),
     keepalive: true,
+    signal: AbortSignal.timeout(10_000),
   });
 }
