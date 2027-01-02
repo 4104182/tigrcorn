@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import logging.config
+import os
 import socket
 from collections import deque
 from logging import Logger
@@ -120,7 +121,20 @@ class CloseAfterEmitFileHandler(logging.Handler):
     def emit(self, record: logging.LogRecord) -> None:
         try:
             message = self.format(record)
-            with open(self.baseFilename, 'a', encoding='utf-8') as stream:
+            flags = (
+                os.O_WRONLY
+                | os.O_CREAT
+                | os.O_APPEND
+                | getattr(os, 'O_NOFOLLOW', 0)
+                | getattr(os, 'O_CLOEXEC', 0)
+            )
+            fd = os.open(self.baseFilename, flags, 0o644)
+            try:
+                stream = os.fdopen(fd, 'a', encoding='utf-8')
+            except BaseException:
+                os.close(fd)
+                raise
+            with stream:
                 stream.write(message + self.terminator)
         except Exception:
             self.handleError(record)
