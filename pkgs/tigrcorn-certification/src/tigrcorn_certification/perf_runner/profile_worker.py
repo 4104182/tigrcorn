@@ -1,6 +1,7 @@
 """Execute a single benchmark profile in a fresh interpreter."""
 
 from __future__ import annotations
+from tigrcorn_certification._fs import write_text_nofollow
 
 import json
 import os
@@ -30,7 +31,7 @@ def main() -> None:
         'worker_pid': os.getpid(),
         'worker_peak_before_workload_kib': peak_before,
     }
-    output.write_text(json.dumps(_jsonable(measurement), allow_nan=False), encoding='utf-8')
+    write_text_nofollow(output, json.dumps(_jsonable(measurement), allow_nan=False), encoding='utf-8')
 
 
 if __name__ == '__main__':
