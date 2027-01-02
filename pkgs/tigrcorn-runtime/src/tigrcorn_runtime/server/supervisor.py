@@ -80,7 +80,21 @@ class ServerSupervisor:
             return
         self.bound_sockets = prebind_listener_sockets(self.config)
         if self.config.process.pid_file:
-            Path(self.config.process.pid_file).write_text(str(os.getpid()))
+            pid_flags = (
+                os.O_WRONLY
+                | os.O_CREAT
+                | os.O_TRUNC
+                | getattr(os, "O_NOFOLLOW", 0)
+                | getattr(os, "O_CLOEXEC", 0)
+            )
+            pid_fd = os.open(self.config.process.pid_file, pid_flags, 0o644)
+            try:
+                pid_stream = os.fdopen(pid_fd, "w", encoding="utf-8")
+            except BaseException:
+                os.close(pid_fd)
+                raise
+            with pid_stream:
+                pid_stream.write(str(os.getpid()))
         self._build_workers()
         self.started = True
 
