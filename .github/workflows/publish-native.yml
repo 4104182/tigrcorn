@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   build:
+    timeout-minutes: 30
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -59,6 +60,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    timeout-minutes: 15
     needs: build
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && github.sha == inputs.reviewed_commit
     runs-on: ubuntu-latest

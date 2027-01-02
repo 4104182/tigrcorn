@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   workflow-source:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.compare.outputs.changed }}
