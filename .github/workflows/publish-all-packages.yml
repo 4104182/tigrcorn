@@ -78,6 +78,7 @@ jobs:
     uses: ./.github/workflows/certification-release.yml
 
   prepare-release:
+    timeout-minutes: 20
     name: prepare-release
     needs: [release-gates, certification-release-gates]
     if: ${{ needs.release-gates.result == 'success' && needs.certification-release-gates.result == 'success' }}
@@ -245,6 +246,7 @@ jobs:
           path: release-plan.json
 
   python-dist:
+    timeout-minutes: 30
     name: python-dist
     needs: prepare-release
     if: ${{ github.event_name != 'workflow_dispatch' || ((inputs.pypi_publish || inputs.gh_release) && inputs.package_selection != 'probes' && inputs.package_selection != 'wt-peer-probes') }}
@@ -260,6 +262,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           ref: ${{ needs.prepare-release.outputs.commit_sha }}
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
@@ -378,6 +381,7 @@ jobs:
           subject-path: dist/*
 
   publish-python-testpypi:
+    timeout-minutes: 15
     name: python-testpypi-publish
     needs: python-dist
     if: ${{ github.event_name == 'release' && github.event.release.prerelease && (github.event_name != 'workflow_dispatch' || (inputs.pypi_publish && inputs.package_selection != 'probes' && inputs.package_selection != 'wt-peer-probes')) }}
@@ -441,6 +445,7 @@ jobs:
           skip-existing: "true"
 
   publish-python-pypi:
+    timeout-minutes: 15
     name: python-pypi-publish
     needs: python-dist
     if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.pypi_publish && inputs.package_selection != 'probes' && inputs.package_selection != 'wt-peer-probes')) && (github.event_name != 'release' || github.event.release.prerelease == false) }}
@@ -507,6 +512,7 @@ jobs:
           skip-existing: "true"
 
   wt-peer-probes-ci:
+    timeout-minutes: 20
     name: wt-peer-probes-ci-node${{ matrix.node-version }}
     needs: prepare-release
     if: ${{ github.event_name != 'workflow_dispatch' || ((inputs.npmjs_publish || inputs.gh_release) && (inputs.package_selection == 'all' || inputs.package_selection == 'probes' || inputs.package_selection == 'wt-peer-probes')) }}
@@ -522,6 +528,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           ref: ${{ needs.prepare-release.outputs.commit_sha }}
+          persist-credentials: false
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
@@ -549,6 +556,7 @@ jobs:
           path: packages/wt-peer-probes/tigrcorn-wt-peer-probes-*.tgz
 
   wt-peer-probes-browser-tests:
+    timeout-minutes: 30
     name: wt-peer-probes-browser-tests-node${{ matrix.node-version }}
     needs: prepare-release
     if: ${{ github.event_name != 'workflow_dispatch' || ((inputs.npmjs_publish || inputs.gh_release) && (inputs.package_selection == 'all' || inputs.package_selection == 'probes' || inputs.package_selection == 'wt-peer-probes')) }}
@@ -564,6 +572,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           ref: ${{ needs.prepare-release.outputs.commit_sha }}
+          persist-credentials: false
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
@@ -593,6 +602,7 @@ jobs:
           if-no-files-found: ignore
 
   create-github-tags:
+    timeout-minutes: 10
     name: create-github-tags
     needs: prepare-release
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.gh_release }}
@@ -621,6 +631,7 @@ jobs:
         run: python tools/release/release_automation.py create-github-tags --summary release-plan.json
 
   publish-wt-peer-probes-github-release:
+    timeout-minutes: 15
     name: wt-peer-probes-github-release
     needs: [prepare-release, create-github-tags, wt-peer-probes-ci, wt-peer-probes-browser-tests]
     if: ${{ always() && needs.prepare-release.result == 'success' && (needs.create-github-tags.result == 'success' || needs.create-github-tags.result == 'skipped') && needs.wt-peer-probes-ci.result == 'success' && needs.wt-peer-probes-browser-tests.result == 'success' && (github.event_name != 'workflow_dispatch' || (inputs.gh_release && (inputs.package_selection == 'all' || inputs.package_selection == 'probes' || inputs.package_selection == 'wt-peer-probes'))) }}
@@ -633,6 +644,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           ref: ${{ needs.prepare-release.outputs.commit_sha }}
+          persist-credentials: false
       - name: Download WebTransport peer probe tarball
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
@@ -650,6 +662,7 @@ jobs:
           make-latest: legacy
 
   publish-wt-peer-probes-npmjs:
+    timeout-minutes: 15
     name: wt-peer-probes-npmjs-publish
     needs: [prepare-release, wt-peer-probes-ci, wt-peer-probes-browser-tests]
     if: ${{ github.event_name != 'workflow_dispatch' || (inputs.npmjs_publish && (inputs.package_selection == 'all' || inputs.package_selection == 'probes' || inputs.package_selection == 'wt-peer-probes')) }}
@@ -663,6 +676,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           ref: ${{ needs.prepare-release.outputs.commit_sha }}
+          persist-credentials: false
       - name: Publish WebTransport peer probe package to npm dry run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         uses: cobycloud/actions/actions/npm-publish@0d4599186861a2e4205ac655e5a06de3cd35dc2c
@@ -690,6 +704,7 @@ jobs:
           provenance: "true"
 
   publish-python-github-release:
+    timeout-minutes: 15
     name: python-github-release
     needs: [prepare-release, create-github-tags, python-dist, publish-wt-peer-probes-github-release]
     if: ${{ always() && needs.prepare-release.result == 'success' && needs.python-dist.result == 'success' && (needs.create-github-tags.result == 'success' || needs.create-github-tags.result == 'skipped') && (needs.publish-wt-peer-probes-github-release.result == 'success' || needs.publish-wt-peer-probes-github-release.result == 'skipped') && (github.event_name != 'workflow_dispatch' || (inputs.gh_release && inputs.package_selection != 'probes' && inputs.package_selection != 'wt-peer-probes')) }}
@@ -701,6 +716,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           ref: ${{ needs.prepare-release.outputs.commit_sha }}
+          persist-credentials: false
       - name: Download Python distributions
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:

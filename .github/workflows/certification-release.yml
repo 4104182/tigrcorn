@@ -19,6 +19,7 @@ on:
 
 jobs:
   certification-environment-and-release-checkpoints:
+    timeout-minutes: 45
     name: Certification Environment and Release Checkpoints (${{ matrix.python-version }})
     runs-on: >-
       ${{ github.repository == 'tigrbl/tigrcorn' && github.event_name == 'push' && github.ref == 'refs/heads/master'
@@ -34,6 +35,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         if: runner.environment == 'github-hosted'
